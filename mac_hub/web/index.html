@@ -1,0 +1,1988 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AirDrum Studio</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: #121621;
+      --surface-2: #181d2c;
+      --surface-3: #1f2638;
+      --line: rgba(255, 255, 255, 0.08);
+      --line-strong: rgba(255, 255, 255, 0.16);
+      --text: #f1f5ff;
+      --muted: #8b95ad;
+      --accent: #38bdf8;
+      --violet: #a78bfa;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(900px 520px at 85% -10%, rgba(56, 189, 248, 0.09), transparent 65%),
+        radial-gradient(760px 460px at 10% 0%, rgba(167, 139, 250, 0.08), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea { font-family: inherit; color: var(--text); }
+
+    /* ================= Header (58px, calm & single-row) ================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 60px;
+      padding: 0 22px;
+      background: rgba(11, 13, 18, 0.84);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+    }
+    @media (max-width: 900px) {
+      .topbar { height: auto; padding: 10px 16px; grid-template-columns: 1fr; justify-items: center; }
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      justify-self: start;
+    }
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(167, 139, 250, 0.3));
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+    }
+    .brand-name { font-size: 15px; font-weight: 700; letter-spacing: 0.2px; }
+
+    .nav-seg {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+    .nav-btn:hover { color: var(--text); }
+    .nav-btn.active {
+      background: var(--surface-3);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    .top-actions {
+      justify-self: end;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stick-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+    .stick-pill:hover { border-color: var(--line-strong); color: var(--text); }
+    .stick-unit { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #475569; transition: all 0.2s ease; }
+    .dot.online { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .dot.wand { background: var(--violet); box-shadow: 0 0 8px var(--violet); }
+    .dot.melody { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+
+    .btn {
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.06s ease, background 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--surface-3); border-color: var(--line-strong); }
+    .btn:active { transform: scale(0.97); }
+    .btn.sm { height: 29px; padding: 0 10px; font-size: 12px; border-radius: 8px; }
+    .btn.primary {
+      background: linear-gradient(135deg, #0ea5e9, #7c3aed);
+      border-color: transparent;
+      font-weight: 600;
+      color: #fff;
+    }
+    .btn.primary:hover { filter: brightness(1.08); }
+    .btn.active-ok {
+      background: rgba(52, 211, 153, 0.14);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: #a7f3d0;
+    }
+    .btn.active-rec {
+      background: rgba(244, 63, 94, 0.9);
+      border-color: #fda4af;
+      color: #fff;
+      font-weight: 600;
+    }
+    .btn.danger {
+      background: rgba(244, 63, 94, 0.12);
+      border-color: rgba(244, 63, 94, 0.3);
+      color: #fecdd3;
+    }
+    .btn.pill { border-radius: 999px; }
+
+    /* Dry-run amber strip (only shown when active) */
+    .dry-banner {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 7px 16px;
+      background: rgba(251, 191, 36, 0.1);
+      border-bottom: 1px solid rgba(251, 191, 36, 0.28);
+      font-size: 12px;
+      color: #fde68a;
+    }
+    .dry-banner.show { display: flex; }
+
+    /* ================= Main Workspace ================= */
+    .workspace {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 22px 22px 44px;
+    }
+    .tab-panel { display: none; gap: 18px; }
+    .tab-panel.active { display: grid; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .seg {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .seg-btn:hover { color: var(--text); }
+    .seg-btn.active { background: var(--surface-3); color: #fff; font-weight: 600; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+    }
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .card-title { margin: 0; font-size: 15px; font-weight: 650; letter-spacing: 0.1px; }
+    .muted { font-size: 12px; color: var(--muted); }
+    .hidden { display: none !important; }
+
+    .field {
+      height: 34px;
+      background: #0d1019;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 0 10px;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .field:focus { border-color: rgba(56, 189, 248, 0.55); }
+
+    /* ================= Tab 1: Drum Pads ================= */
+    .drum-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(120px, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 720px) { .drum-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .pad {
+      position: relative;
+      height: 138px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: linear-gradient(170deg, #191f30 0%, #10141f 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
+      overflow: hidden;
+      transition: transform 0.06s ease, border-color 0.14s ease, box-shadow 0.16s ease;
+    }
+    .pad:hover { border-color: var(--line-strong); }
+    .pad .key-cap {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      color: var(--muted);
+    }
+    .pad .pad-zh { font-size: 17px; font-weight: 700; letter-spacing: 0.4px; }
+    .pad .pad-en { font-size: 11px; color: var(--muted); }
+    .pad .wav-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 10.5px;
+      padding: 3px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: rgba(11, 13, 18, 0.8);
+      color: var(--muted);
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.16s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+    .pad:hover .wav-btn, .pad.has-wav .wav-btn { opacity: 1; }
+    .pad .wav-btn:hover { color: #fff; border-color: var(--accent); }
+    .pad .vel-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 3.5px;
+      width: 0%;
+      background: var(--c, var(--accent));
+      transition: width 0.08s ease;
+    }
+    .pad.hit {
+      transform: scale(0.96);
+      border-color: var(--c, var(--accent));
+      box-shadow: 0 0 28px color-mix(in srgb, var(--c, var(--accent)) 45%, transparent);
+      background: linear-gradient(170deg, color-mix(in srgb, var(--c, var(--accent)) 18%, #191f30) 0%, #10141f 100%);
+    }
+
+    .drum-footnote {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .pose-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 720px) { .pose-strip { grid-template-columns: 1fr; } }
+    .pose-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: grid;
+      gap: 8px;
+    }
+    .meter-row { display: grid; grid-template-columns: 42px 1fr 42px; align-items: center; gap: 10px; font-size: 11px; color: var(--muted); }
+    .meter-track { position: relative; height: 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
+    .meter-fill { position: absolute; top: 0; height: 100%; width: 12%; left: 44%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--violet)); transition: left 0.08s linear; }
+
+    /* Rhythm Game & Loop Station */
+    #gameCanvas {
+      width: 100%;
+      height: 250px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, #0d1019 0%, #121a2d 100%);
+      display: block;
+    }
+    .stat-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+    .stat-chip {
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .stat-chip strong { color: #fff; font-size: 14px; margin-left: 4px; }
+
+    .beat-dots {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 8px;
+      margin: 14px 0;
+    }
+    .beat-dot {
+      height: 18px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid transparent;
+      transition: all 0.08s ease;
+    }
+    .beat-dot.downbeat { border-color: rgba(255, 255, 255, 0.16); }
+    .beat-dot.has-note { background: rgba(167, 139, 250, 0.45); }
+    .beat-dot.now { background: var(--accent); box-shadow: 0 0 12px rgba(56, 189, 248, 0.65); }
+
+    /* ================= Tab 2: Magic Wand ================= */
+    .wand-stage-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 960px) { .wand-stage-grid { grid-template-columns: 1fr; } }
+
+    .canvas-shell {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: #070910;
+    }
+    #wandCanvas {
+      width: 100%;
+      height: 360px;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .canvas-hud {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(11, 13, 18, 0.72);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--text);
+      pointer-events: none;
+    }
+    .canvas-tip {
+      position: absolute;
+      bottom: 12px;
+      left: 14px;
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.45);
+      pointer-events: none;
+    }
+
+    .wand-side { display: grid; gap: 14px; }
+    .knob-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .knob-dial {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 2px solid var(--line);
+      background: conic-gradient(from -135deg, var(--accent) 0deg, var(--violet) var(--knob-deg, 135deg), rgba(255,255,255,0.06) var(--knob-deg, 135deg));
+      position: relative;
+      flex-shrink: 0;
+    }
+    .knob-dial::after { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: var(--surface); }
+
+    .log-list { max-height: 170px; overflow-y: auto; display: grid; gap: 8px; }
+    .log-item {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12px;
+      display: grid;
+      gap: 3px;
+    }
+    .log-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.14);
+      color: #bae6fd;
+    }
+    .badge.dtw { background: rgba(167, 139, 250, 0.18); color: #ddd6fe; }
+    .badge.combo { background: rgba(251, 191, 36, 0.2); color: #fde68a; }
+    .badge.sim { background: rgba(52, 211, 153, 0.16); color: #a7f3d0; }
+
+    .spell-list { display: grid; gap: 8px; }
+    .spell-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--line);
+      font-size: 12.5px;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 11.5px; letter-spacing: 0.2px; }
+    td input, td select, td textarea {
+      width: 100%;
+      background: #0d1019;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 12px;
+    }
+    td textarea { min-height: 54px; resize: vertical; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11px; }
+    .webhook-fields { display: grid; gap: 6px; }
+
+    /* ================= Tab 3: Melody ================= */
+    .melody-hero {
+      text-align: center;
+      padding: 20px 0 8px;
+    }
+    .note-big {
+      font-size: 56px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      line-height: 1;
+      background: linear-gradient(135deg, #fff 20%, var(--accent) 70%, var(--violet));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      min-height: 58px;
+    }
+    .vol-bar-wrap {
+      max-width: 280px;
+      margin: 14px auto 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .melody-ribbon {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 8px;
+      margin-top: 22px;
+      user-select: none;
+      touch-action: none;
+    }
+    @media (max-width: 720px) { .melody-ribbon { grid-template-columns: repeat(5, 1fr); } }
+    .mel-key {
+      height: 165px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, #1b2234 0%, #0f131f 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 16px;
+      gap: 5px;
+      cursor: pointer;
+      transition: transform 0.07s ease, background 0.08s ease, box-shadow 0.12s ease;
+    }
+    .mel-key:hover { border-color: var(--line-strong); }
+    .mel-key.active {
+      background: linear-gradient(180deg, var(--accent) 0%, var(--violet) 100%);
+      border-color: rgba(255, 255, 255, 0.7);
+      transform: translateY(-6px);
+      box-shadow: 0 12px 28px rgba(56, 189, 248, 0.35);
+    }
+
+    /* ================= Tab 4: Settings ================= */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 920px) { .settings-grid { grid-template-columns: 1fr; } }
+
+    .kv-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+    }
+    .kv-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+    @media (max-width: 560px) { .metric-grid { grid-template-columns: repeat(2, 1fr); } }
+    .metric-tile {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .metric-tile .k { font-size: 10.5px; color: var(--muted); }
+    .metric-tile .v { font-size: 13px; font-weight: 600; margin-top: 2px; }
+
+    .slider-block { display: grid; gap: 16px; margin-top: 8px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 6px; }
+    .slider-head strong { color: var(--accent); }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+
+    .switch-list { display: grid; gap: 10px; margin-top: 16px; }
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--line);
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .switch-row input { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+
+    .progress-track { height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.07); overflow: hidden; margin-top: 10px; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--green), var(--accent)); transition: width 0.2s ease; }
+
+    /* ================= Toast ================= */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: rgba(24, 29, 44, 0.96);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--line-strong);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.48);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 80;
+      max-width: 90vw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <!-- Single-row calm topbar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">🥁</div>
+      <div class="brand-name">AirDrum Studio</div>
+    </div>
+
+    <nav class="nav-seg">
+      <button class="nav-btn active" data-tab="drum" onclick="switchTab('drum')">架子鼓</button>
+      <button class="nav-btn" data-tab="wand" onclick="switchTab('wand')">魔棒</button>
+      <button class="nav-btn" data-tab="melody" onclick="switchTab('melody')">旋律</button>
+      <button class="nav-btn" data-tab="tuning" onclick="switchTab('tuning')">设置</button>
+    </nav>
+
+    <div class="top-actions">
+      <button class="stick-pill" title="点击查看双棒与传感器状态" onclick="switchTab('tuning')">
+        <span class="stick-unit"><span class="dot" id="stickLDot"></span>L</span>
+        <span style="opacity:0.25;">|</span>
+        <span class="stick-unit"><span class="dot" id="stickRDot"></span>R</span>
+      </button>
+      <a class="btn pill" href="/health" target="_blank" style="text-decoration:none;color:inherit">网络</a>
+      <button class="btn pill" id="midiBtn" onclick="toggleMidi()">MIDI</button>
+      <button class="btn primary pill" id="audioBtn" onclick="enableAudio()">开启声音</button>
+    </div>
+  </header>
+
+  <!-- Only visible when Dry Run is active -->
+  <div class="dry-banner" id="dryBanner">
+    <span>演练模式已开启：挥棒只记录日志，不会真正改动 Mac 音量或按键</span>
+    <button class="btn sm" onclick="setDryRun(false)">退出演练</button>
+  </div>
+
+  <main class="workspace">
+    <!-- ==================== TAB 1: 架子鼓 ==================== -->
+    <section class="tab-panel active" id="tab-drum">
+      <div class="toolbar">
+        <div class="seg" id="kitSeg">
+          <button class="seg-btn active" data-kit="acoustic" onclick="selectKit('acoustic')">摇滚真鼓</button>
+          <button class="seg-btn" data-kit="808" onclick="selectKit('808')">808 电子</button>
+          <button class="seg-btn" data-kit="fun" onclick="selectKit('fun')">趣味音效</button>
+        </div>
+
+        <div class="row">
+          <div class="seg" id="drumSubSeg">
+            <button class="seg-btn active" data-sub="free" onclick="switchDrumSub('free')">自由演奏</button>
+            <button class="seg-btn" data-sub="game" onclick="switchDrumSub('game')">节奏跟打</button>
+            <button class="seg-btn" data-sub="loop" onclick="switchDrumSub('loop')">循环编曲</button>
+          </div>
+          <button class="btn sm" id="poseToggleBtn" onclick="togglePoseStrip()">姿态</button>
+        </div>
+      </div>
+
+      <!-- Optional slim posture strip (hidden by default) -->
+      <div class="pose-strip hidden" id="poseStrip">
+        <div class="pose-card">
+          <div class="row" style="justify-content:space-between;font-size:12px;"><strong>左手棒 (L)</strong><span id="poseLText" class="muted">Yaw 0° · Pitch 0° · Roll 0°</span></div>
+          <div class="meter-row"><span>Yaw</span><div class="meter-track"><div class="meter-fill" id="poseLYaw"></div></div><span id="poseLYawV">0°</span></div>
+          <div class="meter-row"><span>Pitch</span><div class="meter-track"><div class="meter-fill" id="poseLPitch"></div></div><span id="poseLPitchV">0°</span></div>
+        </div>
+        <div class="pose-card">
+          <div class="row" style="justify-content:space-between;font-size:12px;"><strong>右手棒 (R)</strong><span id="poseRText" class="muted">Yaw 0° · Pitch 0° · Roll 0°</span></div>
+          <div class="meter-row"><span>Yaw</span><div class="meter-track"><div class="meter-fill" id="poseRYaw"></div></div><span id="poseRYawV">0°</span></div>
+          <div class="meter-row"><span>Pitch</span><div class="meter-track"><div class="meter-fill" id="poseRPitch"></div></div><span id="poseRPitchV">0°</span></div>
+        </div>
+      </div>
+
+      <!-- Hero 8 Drum Pads -->
+      <div class="card">
+        <div class="drum-grid" id="drumPads">
+          <div class="pad" data-zone="crash" style="--c:#fbbf24;"><span class="key-cap">A</span><button class="wav-btn" onclick="event.stopPropagation();pickWav('crash')">换音色</button><div class="pad-zh">吊镲</div><div class="pad-en">Crash</div><div class="vel-bar"></div></div>
+          <div class="pad" data-zone="hihat_closed" style="--c:#38bdf8;"><span class="key-cap">S</span><button class="wav-btn" onclick="event.stopPropagation();pickWav('hihat_closed')">换音色</button><div class="pad-zh">闭音踩镲</div><div class="pad-en">Closed Hat</div><div class="vel-bar"></div></div>
+          <div class="pad" data-zone="hihat_open" style="--c:#22d3ee;"><span class="key-cap">D</span><button class="wav-btn" onclick="event.stopPropagation();pickWav('hihat_open')">换音色</button><div class="pad-zh">开音踩镲</div><div class="pad-en">Open Hat</div><div class="vel-bar"></div></div>
+          <div class="pad" data-zone="ride" style="--c:#facc15;"><span class="key-cap">L</span><button class="wav-btn" onclick="event.stopPropagation();pickWav('ride')">换音色</button><div class="pad-zh">叮叮镲</div><div class="pad-en">Ride</div><div class="vel-bar"></div></div>
+          <div class="pad" data-zone="snare" style="--c:#fb7185;"><span class="key-cap">F</span><button class="wav-btn" onclick="event.stopPropagation();pickWav('snare')">换音色</button><div class="pad-zh">军鼓</div><div class="pad-en">Snare</div><div class="vel-bar"></div></div>
+          <div class="pad" data-zone="tom_high" style="--c:#a78bfa;"><span class="key-cap">J</span><button class="wav-btn" onclick="event.stopPropagation();pickWav('tom_high')">换音色</button><div class="pad-zh">高音通鼓</div><div class="pad-en">High Tom</div><div class="vel-bar"></div></div>
+          <div class="pad" data-zone="tom_floor" style="--c:#818cf8;"><span class="key-cap">K</span><button class="wav-btn" onclick="event.stopPropagation();pickWav('tom_floor')">换音色</button><div class="pad-zh">落地通鼓</div><div class="pad-en">Floor Tom</div><div class="vel-bar"></div></div>
+          <div class="pad" data-zone="kick" style="--c:#34d399;"><span class="key-cap">Space</span><button class="wav-btn" onclick="event.stopPropagation();pickWav('kick')">换音色</button><div class="pad-zh">底鼓</div><div class="pad-en">Kick</div><div class="vel-bar"></div></div>
+        </div>
+        <div class="drum-footnote">直接点击鼓面或按键盘试音 · 悬停右上角可替换自定义 WAV/MP3</div>
+        <input type="file" id="wavPicker" accept="audio/*" style="display:none;" onchange="handleWavSelected(this)" />
+      </div>
+
+      <!-- Sub-panel: Rhythm Follow-Along Game -->
+      <div class="card hidden" id="drumSub-game">
+        <div class="card-head">
+          <h2 class="card-title">节奏跟打</h2>
+          <div class="row">
+            <select id="trackSelect" class="field">
+              <option value="pop">入门流行 · 95 BPM</option>
+              <option value="funk">动感 Funk · 108 BPM</option>
+              <option value="rock">热血摇滚 · 125 BPM</option>
+            </select>
+            <button class="btn primary" id="gameBtn" onclick="toggleGame()">开始</button>
+          </div>
+        </div>
+        <canvas id="gameCanvas" width="900" height="250"></canvas>
+        <div class="stat-pills">
+          <span class="stat-chip">得分<strong id="gameScore">0</strong></span>
+          <span class="stat-chip">连击<strong id="gameCombo">0</strong></span>
+          <span class="stat-chip">判定<strong id="gameJudge">准备就绪</strong></span>
+          <label class="row muted" style="cursor:pointer;margin-left:auto;"><input type="checkbox" id="metroToggle" checked />节拍器</label>
+          <div class="row" style="width:170px;">
+            <span class="muted">BPM</span>
+            <input type="range" id="bpmSlider" min="60" max="160" value="95" style="flex:1;" oninput="updateBpm(this.value)" />
+            <strong id="bpmVal" style="font-size:12px;width:28px;">95</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-panel: Loop Station -->
+      <div class="card hidden" id="drumSub-loop">
+        <div class="card-head">
+          <h2 class="card-title">循环编曲</h2>
+          <div class="row">
+            <select id="loopBars" class="field" onchange="initLoopGrid()">
+              <option value="2">2 小节 (8 拍)</option>
+              <option value="4">4 小节 (16 拍)</option>
+            </select>
+            <label class="row muted" style="cursor:pointer;"><input type="checkbox" id="quantizeToggle" checked />自动对齐</label>
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn primary" id="loopPlayBtn" onclick="toggleLoopPlay()">播放循环</button>
+          <button class="btn" id="loopRecBtn" onclick="toggleLoopRec()">开始叠录</button>
+          <button class="btn" onclick="undoLoopLayer()">撤销一层</button>
+          <button class="btn danger" onclick="clearLoop()">清空</button>
+          <span class="muted" style="margin-left:auto;">已叠录 <strong id="loopLayers" style="color:#fff;">0</strong> 层 · <strong id="loopNoteCount" style="color:#fff;">0</strong> 个音符</span>
+        </div>
+        <div class="beat-dots" id="beatDots"></div>
+        <div class="muted" id="loopStatus">点击「播放循环」后再点「开始叠录」，打完一轮即可继续叠加下一层节奏。</div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: 魔棒 ==================== -->
+    <section class="tab-panel" id="tab-wand">
+      <div class="toolbar">
+        <div class="seg" id="wandSubSeg">
+          <button class="seg-btn active" data-sub="stage" onclick="switchWandSub('stage')">魔法舞台</button>
+          <button class="seg-btn" data-sub="manage" onclick="switchWandSub('manage')">动作与咒语</button>
+        </div>
+        <div class="row">
+          <button class="btn sm" onclick="switchStickMode('ALL', 'wand')">遥控双棒切魔棒</button>
+        </div>
+      </div>
+
+      <!-- Sub-view 1: Clean Stage -->
+      <div class="wand-stage-grid" id="wandSub-stage">
+        <div class="canvas-shell">
+          <canvas id="wandCanvas" width="700" height="360"></canvas>
+          <div class="canvas-hud" id="wandHud">等待挥棒…</div>
+          <div class="canvas-tip">挥动魔棒实时发光 · 也可直接用鼠标拖动绘制</div>
+        </div>
+
+        <div class="wand-side">
+          <div class="card">
+            <div class="card-head" style="margin-bottom:10px;">
+              <h2 class="card-title">左手体感旋钮</h2>
+              <div class="row">
+                <button class="btn sm" onclick="simKnob(-2)">−</button>
+                <button class="btn sm" onclick="simKnob(2)">+</button>
+              </div>
+            </div>
+            <div class="knob-wrap">
+              <div class="knob-dial" id="knobDial"></div>
+              <div style="flex:1;">
+                <div style="font-size:18px;font-weight:700;"><span id="knobVal">50</span>%</div>
+                <div class="muted" id="knobStatus">按住左棒按钮纯拧手腕调节音量</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head" style="margin-bottom:10px;">
+              <h2 class="card-title">录制新咒语</h2>
+            </div>
+            <div class="row">
+              <input type="text" id="spellNameInput" class="field" style="flex:1;" placeholder="如：circle 或 lightning" />
+              <button class="btn primary" id="recToggleBtn" onclick="toggleRecording()">开始录制</button>
+            </div>
+            <div class="muted" id="recStatus" style="margin-top:8px;">按住魔棒按钮画同一形状 3~5 次即可学会。</div>
+          </div>
+
+          <div class="card">
+            <div class="card-head" style="margin-bottom:10px;">
+              <h2 class="card-title">最近识别</h2>
+              <button class="btn sm" onclick="triggerMagicBurst(0.5, 0.5, '#fbbf24')">烟花测试</button>
+            </div>
+            <div class="log-list" id="wandLogs">
+              <div class="muted">暂无记录</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-view 2: Action & Spell Management -->
+      <div class="hidden" id="wandSub-manage" style="display:grid;gap:18px;">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">已录制的自定义咒语</h2>
+            <button class="btn sm" onclick="exportEdgeImpulse()">导出 Edge Impulse CSV</button>
+          </div>
+          <div class="spell-list" id="spellList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">手势动作映射</h2>
+            <div class="row">
+              <button class="btn sm" onclick="addMappingRow()">+ 新增映射</button>
+              <button class="btn primary sm" onclick="saveActions()">保存全部</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:155px;">手势 / 咒语</th>
+                  <th style="width:165px;">备注</th>
+                  <th style="width:170px;">动作类型</th>
+                  <th>参数</th>
+                  <th style="width:110px;">操作</th>
+                </tr>
+              </thead>
+              <tbody id="actionRows"></tbody>
+            </table>
+          </div>
+          <div class="muted" style="margin-top:10px;">首次模拟键盘/PPT 翻页时，请到 Mac「系统设置 → 隐私与安全性 → 辅助功能」勾选终端或 VS Code。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: 旋律 ==================== -->
+    <section class="tab-panel" id="tab-melody">
+      <div class="toolbar">
+        <div class="seg" id="scaleSeg">
+          <button class="seg-btn active" data-scale="pentatonic" onclick="selectScale('pentatonic')">古风五声</button>
+          <button class="seg-btn" data-scale="major" onclick="selectScale('major')">C 大调</button>
+          <button class="seg-btn" data-scale="minor" onclick="selectScale('minor')">A 小调</button>
+        </div>
+        <div class="row">
+          <select id="melTimbre" class="field">
+            <option value="guzheng">古筝拨弦</option>
+            <option value="synth">梦幻合成器</option>
+            <option value="musicbox">清脆八音盒</option>
+          </select>
+          <button class="btn primary sm" onclick="switchStickMode('ALL', 'melody')">遥控切旋律</button>
+          <button class="btn sm" onclick="switchStickMode('ALL', 'drum')">回架子鼓</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="melody-hero">
+          <div class="note-big" id="activeNoteName">--</div>
+          <div class="vol-bar-wrap">
+            <span>力度</span>
+            <div class="meter-track" style="flex:1;"><div class="meter-fill" id="melVolBar" style="left:0;width:80%;"></div></div>
+            <strong id="melVolText" style="color:#fff;width:36px;">80%</strong>
+          </div>
+        </div>
+        <div class="melody-ribbon" id="melodyRibbon"></div>
+        <div class="drum-footnote">点击或按住滑过琴键即可扫弦 · 连接硬件后右手抬高放低控音高、左手倾斜控音量</div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: 设置 ==================== -->
+    <section class="tab-panel" id="tab-tuning">
+      <div class="settings-grid">
+        <div style="display:grid;gap:18px;">
+          <div class="card">
+            <h2 class="card-title" style="margin-bottom:6px;">连接与系统</h2>
+            <div class="kv-row">
+              <span>Mac 局域网地址</span>
+              <div class="row">
+                <span class="muted"><strong id="lanIp" style="color:#fff;">--</strong>:<span id="udpPort">4210</span></span>
+                <button class="btn sm" onclick="copyLanIp()">复制</button>
+              </div>
+            </div>
+            <div class="kv-row">
+              <span>演练模式（不实际控 Mac）</span>
+              <input type="checkbox" id="dryRunToggle" onchange="setDryRun(this.checked)" style="width:16px;height:16px;accent-color:var(--accent);cursor:pointer;" />
+            </div>
+            <div class="kv-row">
+              <span>库乐队虚拟 MIDI 端口</span>
+              <button class="btn sm" id="midiSettingBtn" onclick="toggleMidi()">开启</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head" style="margin-bottom:4px;">
+              <h2 class="card-title">左手棒 (L)</h2>
+              <span id="hwMagL" class="badge">未连接</span>
+            </div>
+            <div class="metric-grid">
+              <div class="metric-tile"><div class="k">校准</div><div class="v" id="hwCalL">--</div></div>
+              <div class="metric-tile"><div class="k">9轴防偏</div><div class="v" id="hwUseMagL">--</div></div>
+              <div class="metric-tile"><div class="k">室温</div><div class="v" id="hwTempL">--</div></div>
+              <div class="metric-tile"><div class="k">相对高度</div><div class="v" id="hwAltL">--</div></div>
+            </div>
+            <div class="row">
+              <button class="btn sm" onclick="sendStickCmd('L', 'cal_yaw')">回正方向</button>
+              <button class="btn primary sm" onclick="sendStickCmd('L', 'cal_mag')">10 秒 8 字校准</button>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="magProgL"></div></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head" style="margin-bottom:4px;">
+              <h2 class="card-title">右手棒 (R)</h2>
+              <span id="hwMagR" class="badge">未连接</span>
+            </div>
+            <div class="metric-grid">
+              <div class="metric-tile"><div class="k">校准</div><div class="v" id="hwCalR">--</div></div>
+              <div class="metric-tile"><div class="k">9轴防偏</div><div class="v" id="hwUseMagR">--</div></div>
+              <div class="metric-tile"><div class="k">室温</div><div class="v" id="hwTempR">--</div></div>
+              <div class="metric-tile"><div class="k">相对高度</div><div class="v" id="hwAltR">--</div></div>
+            </div>
+            <div class="row">
+              <button class="btn sm" onclick="sendStickCmd('R', 'cal_yaw')">回正方向</button>
+              <button class="btn primary sm" onclick="sendStickCmd('R', 'cal_mag')">10 秒 8 字校准</button>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="magProgR"></div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">无线手感调参</h2>
+            <select id="cfgTarget" class="field">
+              <option value="ALL">应用到左右棒</option>
+              <option value="L">仅左手棒</option>
+              <option value="R">仅右手棒</option>
+            </select>
+          </div>
+          <div class="slider-block">
+            <div>
+              <div class="slider-head"><span>击打灵敏度（角速度门槛）</span><strong id="cfgGyroV">220°/s</strong></div>
+              <input type="range" id="cfgGyro" min="100" max="480" value="220" oninput="document.getElementById('cfgGyroV').textContent=this.value+'°/s'" />
+            </div>
+            <div>
+              <div class="slider-head"><span>防乱响门槛（急停冲击）</span><strong id="cfgJerkV">0.9g</strong></div>
+              <input type="range" id="cfgJerk" min="0" max="30" value="9" oninput="document.getElementById('cfgJerkV').textContent=(this.value/10).toFixed(1)+'g'" />
+            </div>
+            <div>
+              <div class="slider-head"><span>防连击冷却时间</span><strong id="cfgCoolV">110ms</strong></div>
+              <input type="range" id="cfgCool" min="60" max="280" value="110" oninput="document.getElementById('cfgCoolV').textContent=this.value+'ms'" />
+            </div>
+          </div>
+
+          <div class="switch-list">
+            <label class="switch-row"><span>开启 9 轴磁力计防偏（需先校准）</span><input type="checkbox" id="cfgUseMag" /></label>
+            <label class="switch-row"><span>横装对调俯仰 / 横滚轴</span><input type="checkbox" id="cfgSwapPR" /></label>
+            <label class="switch-row"><span>反转上下挥击方向</span><input type="checkbox" id="cfgInvert" /></label>
+          </div>
+
+          <div class="row" style="margin-top:18px;">
+            <button class="btn primary" onclick="pushStickConfig()">下发并保存到棒子</button>
+            <button class="btn" onclick="switchStickMode('ALL', 'drum')">双棒回架子鼓</button>
+            <button class="btn" onclick="switchStickMode('ALL', 'wand')">双棒切魔棒</button>
+          </div>
+          <div class="muted" style="margin-top:14px;line-height:1.6;">
+            装进荧光棒后无需拆壳：Arduino IDE 端口列表会自动出现 <code>AirDrum-L</code> / <code>AirDrum-R</code>，可直接通过 Wi-Fi OTA 无线更新固件。
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ================== 全局状态 ==================
+    let audioCtx = null;
+    let noiseBuffer = null;
+    let currentKit = "acoustic";
+    let currentScale = "pentatonic";
+    let customSamples = {};
+    let pendingWavZone = null;
+    let currentActions = {};
+    let recordingState = { active: false, spell_name: "", added: 0 };
+    let lastAudioHintAt = 0;
+    let knobDisplayVal = 50;
+    let melVolume = 0.8;
+    let midiEnabled = false;
+    let melDragging = false;
+
+    const ZONE_LABEL = { crash:"吊镲", hihat_closed:"闭踩", hihat_open:"开踩", ride:"叮叮", snare:"军鼓", tom_high:"高通", tom_floor:"地通", kick:"底鼓" };
+    const KEY_TO_ZONE = { a:"crash", s:"hihat_closed", d:"hihat_open", f:"snare", j:"tom_high", k:"tom_floor", l:"ride", " ":"kick" };
+    const ACTION_OPTIONS = [
+      { value:"ppt_next", label:"PPT 下一页 (右键)" },
+      { value:"ppt_prev", label:"PPT 上一页 (左键)" },
+      { value:"mac_volume_up", label:"Mac 音量增大" },
+      { value:"mac_volume_down", label:"Mac 音量减小" },
+      { value:"mac_mute", label:"Mac 静音切换" },
+      { value:"media_play_pause", label:"播放 / 暂停音乐" },
+      { value:"media_next", label:"下一首音乐" },
+      { value:"media_prev", label:"上一首音乐" },
+      { value:"mac_shortcut", label:"运行 Mac 快捷指令" },
+      { value:"open_app", label:"打开 Mac 应用" },
+      { value:"open_url", label:"打开指定网页 URL" },
+      { value:"http_webhook", label:"智能家居 HTTP Webhook" },
+      { value:"none", label:"无动作 (仅识别)" }
+    ];
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.remove("show"), 3000);
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + name));
+      if (name === "wand") requestAnimationFrame(resizeWandCanvas);
+      if (name === "drum") requestAnimationFrame(resizeGameCanvas);
+    }
+
+    function switchDrumSub(sub) {
+      document.querySelectorAll("#drumSubSeg .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.sub === sub));
+      document.getElementById("drumSub-game").classList.toggle("hidden", sub !== "game");
+      document.getElementById("drumSub-loop").classList.toggle("hidden", sub !== "loop");
+      if (sub === "game") requestAnimationFrame(resizeGameCanvas);
+    }
+
+    function switchWandSub(sub) {
+      document.querySelectorAll("#wandSubSeg .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.sub === sub));
+      document.getElementById("wandSub-stage").classList.toggle("hidden", sub !== "stage");
+      document.getElementById("wandSub-manage").classList.toggle("hidden", sub !== "manage");
+      if (sub === "stage") requestAnimationFrame(resizeWandCanvas);
+    }
+
+    function togglePoseStrip() {
+      const strip = document.getElementById("poseStrip");
+      const hidden = strip.classList.toggle("hidden");
+      document.getElementById("poseToggleBtn").classList.toggle("active-ok", !hidden);
+    }
+
+    function copyLanIp() {
+      const ip = document.getElementById("lanIp").textContent;
+      navigator.clipboard?.writeText(ip).then(() => showToast("已复制 Mac IP: " + ip)).catch(() => showToast("Mac IP: " + ip));
+    }
+
+    // ================== 音频引擎 ==================
+    function syncAudioButton() {
+      const btn = document.getElementById("audioBtn");
+      if (!btn) return;
+      if (audioCtx && audioCtx.state === "running") {
+        btn.textContent = "声音已开";
+        btn.className = "btn pill active-ok";
+      } else {
+        btn.textContent = "开启声音";
+        btn.className = "btn primary pill";
+      }
+    }
+
+    function enableAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        audioCtx.onstatechange = syncAudioButton;
+        const len = Math.ceil(audioCtx.sampleRate * 1.5);
+        noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().then(() => { syncAudioButton(); playToneChime(660, 0.08); }).catch(syncAudioButton);
+      } else {
+        syncAudioButton();
+        playToneChime(660, 0.08);
+      }
+    }
+
+    function ensureAudioReady(fromUserGesture) {
+      if (fromUserGesture && (!audioCtx || audioCtx.state !== "running")) enableAudio();
+      if (!audioCtx || audioCtx.state !== "running") {
+        const nowMs = Date.now();
+        if (nowMs - lastAudioHintAt > 5000) {
+          lastAudioHintAt = nowMs;
+          showToast("请先点击右上角「开启声音」解锁浏览器音频");
+        }
+        return false;
+      }
+      return true;
+    }
+
+    function playToneChime(freq, dur = 0.12, gainVal = 0.16) {
+      if (!audioCtx || audioCtx.state !== "running") return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(gainVal, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + dur);
+    }
+
+    function selectKit(kit) {
+      currentKit = kit;
+      document.querySelectorAll("#kitSeg .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.kit === kit));
+      showToast(kit === "acoustic" ? "音色：摇滚真鼓" : kit === "808" ? "音色：808 电子" : "音色：趣味音效");
+    }
+
+    function pickWav(zone) {
+      pendingWavZone = zone;
+      document.getElementById("wavPicker").click();
+    }
+
+    async function handleWavSelected(input) {
+      const file = input.files?.[0];
+      if (!file || !pendingWavZone) return;
+      if (!audioCtx) enableAudio();
+      try {
+        const buf = await file.arrayBuffer();
+        customSamples[pendingWavZone] = await audioCtx.decodeAudioData(buf);
+        const pad = document.querySelector(`.pad[data-zone="${pendingWavZone}"]`);
+        if (pad) pad.classList.add("has-wav");
+        showToast(`已替换「${ZONE_LABEL[pendingWavZone]}」音色：${file.name}`);
+      } catch {
+        showToast("无法解码该音频文件，请使用 WAV / MP3");
+      }
+      input.value = "";
+    }
+
+    function playDrumSound(zone, velocity = 100, fromUserGesture = false) {
+      if (!ensureAudioReady(fromUserGesture)) return;
+      const now = audioCtx.currentTime;
+      const v = Math.max(0.15, Math.min(1.0, velocity / 127));
+
+      if (customSamples[zone]) {
+        const src = audioCtx.createBufferSource();
+        src.buffer = customSamples[zone];
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(v, now);
+        src.connect(g).connect(audioCtx.destination);
+        src.start(now);
+        return;
+      }
+
+      if (currentKit === "fun") {
+        const cfg = {
+          kick: [220, 95, 0.14, "sine"],
+          snare: [680, 460, 0.09, "triangle"],
+          hihat_closed: [1200, 1500, 0.05, "square"],
+          hihat_open: [987, 1318, 0.18, "square"],
+          tom_high: [520, 820, 0.16, "sine"],
+          tom_floor: [320, 160, 0.2, "sawtooth"],
+          crash: [1046, 1568, 0.32, "triangle"],
+          ride: [880, 1175, 0.18, "sine"]
+        }[zone] || [500, 300, 0.12, "triangle"];
+        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+        osc.type = cfg[3];
+        osc.frequency.setValueAtTime(cfg[0], now);
+        osc.frequency.exponentialRampToValueAtTime(cfg[1], now + cfg[2]);
+        g.gain.setValueAtTime(v * 0.48, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + cfg[2] + 0.04);
+        osc.connect(g).connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + cfg[2] + 0.06);
+        return;
+      }
+
+      const is808 = (currentKit === "808");
+      if (zone === "kick") {
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.frequency.setValueAtTime(is808 ? 165 : 145, now);
+        osc.frequency.exponentialRampToValueAtTime(is808 ? 34 : 42, now + (is808 ? 0.24 : 0.14));
+        gain.gain.setValueAtTime(v * 0.98, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + (is808 ? 0.52 : 0.34));
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.55);
+      } else if (zone === "snare") {
+        const noise = audioCtx.createBufferSource(); noise.buffer = noiseBuffer;
+        const filter = audioCtx.createBiquadFilter(); filter.type = "highpass"; filter.frequency.setValueAtTime(is808 ? 1800 : 1100, now);
+        const ng = audioCtx.createGain(); ng.gain.setValueAtTime(v * 0.65, now); ng.gain.exponentialRampToValueAtTime(0.001, now + (is808 ? 0.15 : 0.2));
+        noise.connect(filter).connect(ng).connect(audioCtx.destination);
+        noise.start(now); noise.stop(now + 0.22);
+
+        const osc = audioCtx.createOscillator(), og = audioCtx.createGain();
+        osc.type = is808 ? "sine" : "triangle";
+        osc.frequency.setValueAtTime(is808 ? 220 : 195, now);
+        osc.frequency.exponentialRampToValueAtTime(100, now + 0.08);
+        og.gain.setValueAtTime(v * 0.5, now);
+        og.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.connect(og).connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.14);
+      } else if (zone === "hihat_closed" || zone === "hihat_open") {
+        const dur = zone === "hihat_open" ? 0.36 : 0.06;
+        const noise = audioCtx.createBufferSource(); noise.buffer = noiseBuffer;
+        const filter = audioCtx.createBiquadFilter(); filter.type = "highpass"; filter.frequency.setValueAtTime(is808 ? 8500 : 7000, now);
+        const gain = audioCtx.createGain(); gain.gain.setValueAtTime(v * 0.35, now); gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        noise.connect(filter).connect(gain).connect(audioCtx.destination);
+        noise.start(now); noise.stop(now + dur + 0.02);
+      } else if (zone === "tom_high" || zone === "tom_floor") {
+        const f0 = (zone === "tom_high" ? 190 : 120) * (is808 ? 1.1 : 1.0);
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(f0, now);
+        osc.frequency.exponentialRampToValueAtTime(f0 * 0.52, now + 0.24);
+        gain.gain.setValueAtTime(v * 0.78, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.32);
+      } else if (zone === "crash" || zone === "ride") {
+        const dur = zone === "crash" ? 1.1 : 0.55;
+        const freq = zone === "crash" ? 4200 : 5600;
+        const noise = audioCtx.createBufferSource(); noise.buffer = noiseBuffer;
+        const filter = audioCtx.createBiquadFilter(); filter.type = "bandpass"; filter.frequency.setValueAtTime(freq, now); filter.Q.setValueAtTime(0.9, now);
+        const gain = audioCtx.createGain(); gain.gain.setValueAtTime(v * 0.42, now); gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        noise.connect(filter).connect(gain).connect(audioCtx.destination);
+        noise.start(now); noise.stop(now + dur + 0.02);
+      }
+    }
+
+    function flashPad(zone, vel = 100) {
+      const pad = document.querySelector(`.pad[data-zone="${zone}"]`);
+      if (!pad) return;
+      const bar = pad.querySelector(".vel-bar");
+      if (bar) bar.style.width = `${Math.round((vel / 127) * 100)}%`;
+      pad.classList.add("hit");
+      clearTimeout(pad._t);
+      pad._t = setTimeout(() => { pad.classList.remove("hit"); if (bar) bar.style.width = "0%"; }, 150);
+    }
+
+    function triggerHit(zone, vel = 105, fromUserGesture = false, fromLoop = false) {
+      playDrumSound(zone, vel, fromUserGesture);
+      flashPad(zone, vel);
+      if (gameRunning && !fromLoop) judgeGameHit(zone);
+      if (loopRecActive && !fromLoop) recordLoopHit(zone, vel);
+      if (fromLoop && midiEnabled) {
+        fetch("/api/midi/note", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ zone, vel }) }).catch(() => {});
+      }
+    }
+
+    document.querySelectorAll(".pad").forEach(pad => {
+      pad.addEventListener("pointerdown", () => triggerHit(pad.dataset.zone, 112, true));
+    });
+    window.addEventListener("keydown", e => {
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
+      const key = e.key.toLowerCase();
+      if (KEY_TO_ZONE[key] && !e.repeat) {
+        if (key === " ") e.preventDefault();
+        triggerHit(KEY_TO_ZONE[key], 112, true);
+      }
+    });
+
+    // ================== 节奏跟打 ==================
+    const TRACKS = {
+      pop: { bpm: 95, pattern: [
+        { b:0, z:"kick" }, { b:0, z:"hihat_closed" }, { b:1, z:"snare" }, { b:1, z:"hihat_closed" },
+        { b:2, z:"kick" }, { b:2.5, z:"kick" }, { b:3, z:"snare" }, { b:3, z:"hihat_open" }
+      ]},
+      funk: { bpm: 108, pattern: [
+        { b:0, z:"kick" }, { b:0.5, z:"hihat_closed" }, { b:1, z:"snare" }, { b:1.75, z:"kick" },
+        { b:2, z:"hihat_closed" }, { b:2.5, z:"tom_high" }, { b:3, z:"snare" }, { b:3.5, z:"crash" }
+      ]},
+      rock: { bpm: 125, pattern: [
+        { b:0, z:"kick" }, { b:0, z:"crash" }, { b:0.5, z:"kick" }, { b:1, z:"snare" },
+        { b:2, z:"kick" }, { b:2.5, z:"tom_high" }, { b:3, z:"snare" }, { b:3.5, z:"tom_floor" }
+      ]}
+    };
+    const GAME_LANES = ["hihat_closed", "snare", "kick", "tom_high"];
+    let gameRunning = false, gameStartMs = 0, gameBpm = 95, gameNotes = [], gameScore = 0, gameCombo = 0, gameLastBeat = -1, gameRaf = null;
+
+    function resizeGameCanvas() {
+      const c = document.getElementById("gameCanvas");
+      if (!c) return;
+      const rect = c.getBoundingClientRect();
+      if (rect.width > 0) c.width = Math.round(rect.width);
+    }
+
+    function updateBpm(val) {
+      gameBpm = parseInt(val, 10);
+      document.getElementById("bpmVal").textContent = val;
+      if (loopPlaying) restartLoopTimer();
+    }
+
+    function toggleGame() {
+      if (!ensureAudioReady(true)) return;
+      gameRunning = !gameRunning;
+      const btn = document.getElementById("gameBtn");
+      if (gameRunning) {
+        resizeGameCanvas();
+        const tk = TRACKS[document.getElementById("trackSelect").value] || TRACKS.pop;
+        gameBpm = tk.bpm;
+        document.getElementById("bpmSlider").value = gameBpm;
+        document.getElementById("bpmVal").textContent = gameBpm;
+        gameScore = 0; gameCombo = 0; gameLastBeat = -1;
+        gameStartMs = performance.now();
+        gameNotes = [];
+        for (let bar = 1; bar <= 16; bar++) {
+          tk.pattern.forEach(p => {
+            const z = GAME_LANES.includes(p.z) ? p.z : "tom_high";
+            gameNotes.push({ beat: bar * 4 + p.b, zone: z, hit: false });
+          });
+        }
+        document.getElementById("gameScore").textContent = "0";
+        document.getElementById("gameCombo").textContent = "0";
+        document.getElementById("gameJudge").textContent = "开始！";
+        btn.textContent = "停止";
+        btn.className = "btn active-rec";
+        loopGameFrame();
+      } else {
+        cancelAnimationFrame(gameRaf);
+        btn.textContent = "开始";
+        btn.className = "btn primary";
+        document.getElementById("gameJudge").textContent = "已停止";
+      }
+    }
+
+    function judgeGameHit(zone) {
+      const nowBeat = ((performance.now() - gameStartMs) / 1000) * (gameBpm / 60);
+      let best = null, bestErr = 999;
+      for (const n of gameNotes) {
+        if (n.hit) continue;
+        const err = Math.abs(n.beat - nowBeat);
+        if (err < bestErr && err <= 0.45 && (n.zone === zone || (zone === "hihat_open" && n.zone === "hihat_closed"))) {
+          best = n; bestErr = err;
+        }
+      }
+      if (best) {
+        best.hit = true;
+        const perfect = bestErr <= 0.18;
+        gameCombo += 1;
+        gameScore += perfect ? 100 : 60;
+        document.getElementById("gameScore").textContent = gameScore;
+        document.getElementById("gameCombo").textContent = gameCombo;
+        document.getElementById("gameJudge").textContent = perfect ? "PERFECT" : "GOOD";
+      }
+    }
+
+    function loopGameFrame() {
+      if (!gameRunning) return;
+      const c = document.getElementById("gameCanvas");
+      const ctx = c.getContext("2d");
+      const w = c.width, h = c.height, hitY = h - 42;
+      const nowBeat = ((performance.now() - gameStartMs) / 1000) * (gameBpm / 60);
+      const curBeatInt = Math.floor(nowBeat);
+      if (curBeatInt > gameLastBeat) {
+        gameLastBeat = curBeatInt;
+        if (document.getElementById("metroToggle").checked) playToneChime(curBeatInt % 4 === 0 ? 1040 : 720, 0.04, 0.1);
+      }
+
+      ctx.clearRect(0, 0, w, h);
+      const laneW = w / GAME_LANES.length;
+      const colors = ["#38bdf8", "#fb7185", "#34d399", "#a78bfa"];
+      GAME_LANES.forEach((z, idx) => {
+        ctx.fillStyle = "rgba(255,255,255,0.025)";
+        ctx.fillRect(idx * laneW + 6, 0, laneW - 12, h);
+        ctx.fillStyle = "#8b95ad";
+        ctx.font = "12px -apple-system,sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(ZONE_LABEL[z], idx * laneW + laneW / 2, h - 14);
+      });
+      ctx.strokeStyle = "rgba(56,189,248,0.8)";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(0, hitY); ctx.lineTo(w, hitY); ctx.stroke();
+
+      const visibleBeats = 4.0;
+      for (const n of gameNotes) {
+        if (n.hit) continue;
+        const db = n.beat - nowBeat;
+        if (db < -0.45) { n.hit = true; gameCombo = 0; document.getElementById("gameCombo").textContent = "0"; document.getElementById("gameJudge").textContent = "MISS"; continue; }
+        if (db > visibleBeats) continue;
+        const idx = GAME_LANES.indexOf(n.zone);
+        const y = hitY - (db / visibleBeats) * (hitY - 16);
+        ctx.fillStyle = colors[idx];
+        ctx.beginPath();
+        ctx.roundRect(idx * laneW + 22, y - 9, laneW - 44, 18, 9);
+        ctx.fill();
+      }
+      gameRaf = requestAnimationFrame(loopGameFrame);
+    }
+
+    // ================== 循环编曲 Loop Station ==================
+    let loopPlaying = false, loopRecActive = false, loopTimer = null, loopStep = 0;
+    let loopLayers = [], currentRecLayer = null;
+
+    function totalLoopSteps() { return parseInt(document.getElementById("loopBars").value, 10) * 16; }
+
+    function initLoopGrid() {
+      const box = document.getElementById("beatDots");
+      const bars = parseInt(document.getElementById("loopBars").value, 10);
+      box.innerHTML = "";
+      for (let i = 0; i < bars * 4; i++) {
+        const d = document.createElement("div");
+        d.className = "beat-dot" + (i % 4 === 0 ? " downbeat" : "");
+        d.id = `bdot-${i}`;
+        box.appendChild(d);
+      }
+      updateLoopStats();
+    }
+
+    function updateLoopStats() {
+      const allNotes = loopLayers.flat().length + (currentRecLayer ? currentRecLayer.length : 0);
+      document.getElementById("loopLayers").textContent = loopLayers.length + (currentRecLayer ? 1 : 0);
+      document.getElementById("loopNoteCount").textContent = allNotes;
+    }
+
+    function restartLoopTimer() {
+      clearInterval(loopTimer);
+      const stepMs = (60 / gameBpm / 4) * 1000;
+      loopTimer = setInterval(() => {
+        const steps = totalLoopSteps();
+        const curBeat = Math.floor(loopStep / 4);
+        document.querySelectorAll(".beat-dot").forEach((el, idx) => el.classList.toggle("now", idx === curBeat));
+        if (loopStep % 4 === 0 && document.getElementById("metroToggle").checked && !gameRunning) {
+          playToneChime(loopStep % 16 === 0 ? 880 : 620, 0.03, 0.07);
+        }
+        for (const layer of loopLayers) {
+          for (const ev of layer) {
+            if (ev.step === loopStep) triggerHit(ev.zone, ev.vel, false, true);
+          }
+        }
+        loopStep = (loopStep + 1) % steps;
+      }, stepMs);
+    }
+
+    function toggleLoopPlay() {
+      if (!ensureAudioReady(true)) return;
+      loopPlaying = !loopPlaying;
+      const btn = document.getElementById("loopPlayBtn");
+      if (loopPlaying) {
+        loopStep = 0; restartLoopTimer();
+        btn.textContent = "暂停循环"; btn.className = "btn active-ok";
+      } else {
+        clearInterval(loopTimer);
+        if (loopRecActive) toggleLoopRec();
+        btn.textContent = "播放循环"; btn.className = "btn primary";
+      }
+    }
+
+    function toggleLoopRec() {
+      if (!loopPlaying && !loopRecActive) toggleLoopPlay();
+      loopRecActive = !loopRecActive;
+      const btn = document.getElementById("loopRecBtn");
+      if (loopRecActive) {
+        currentRecLayer = [];
+        btn.textContent = "结束叠录"; btn.className = "btn active-rec";
+        document.getElementById("loopStatus").textContent = "正在叠录新的一层…";
+      } else {
+        if (currentRecLayer && currentRecLayer.length) loopLayers.push(currentRecLayer);
+        currentRecLayer = null;
+        btn.textContent = "开始叠录"; btn.className = "btn";
+        document.getElementById("loopStatus").textContent = "已保存本层，可继续叠录下一层。";
+        updateLoopStats();
+      }
+    }
+
+    function recordLoopHit(zone, vel) {
+      if (!currentRecLayer) return;
+      const steps = totalLoopSteps();
+      const s = document.getElementById("quantizeToggle").checked
+        ? (Math.round(loopStep / 2) * 2) % steps
+        : loopStep % steps;
+      currentRecLayer.push({ step: s, zone, vel });
+      const bEl = document.getElementById(`bdot-${Math.floor(s / 4)}`);
+      if (bEl) bEl.classList.add("has-note");
+      updateLoopStats();
+    }
+
+    function undoLoopLayer() { loopLayers.pop(); updateLoopStats(); showToast("已撤销上一层"); }
+    function clearLoop() { loopLayers = []; currentRecLayer = null; document.querySelectorAll(".beat-dot").forEach(d => d.classList.remove("has-note")); updateLoopStats(); showToast("已清空循环"); }
+
+    // ================== 魔棒粒子画布 ==================
+    let particles = [], wandDragging = false;
+
+    function resizeWandCanvas() {
+      const c = document.getElementById("wandCanvas");
+      if (!c) return;
+      const rect = c.getBoundingClientRect();
+      if (rect.width > 0) c.width = Math.round(rect.width);
+    }
+
+    function spawnParticles(nx, ny, color = "#38bdf8", count = 5) {
+      const c = document.getElementById("wandCanvas");
+      const x = nx * c.width, y = ny * c.height;
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x, y,
+          vx: (Math.random() - 0.5) * 2.2,
+          vy: (Math.random() - 0.5) * 2.2,
+          life: 1.0,
+          size: 2 + Math.random() * 4,
+          color
+        });
+      }
+    }
+
+    function triggerMagicBurst(nx = 0.5, ny = 0.5, color = "#a78bfa") {
+      spawnParticles(nx, ny, color, 28);
+      spawnParticles(nx, ny, "#fde68a", 14);
+    }
+
+    function tickParticles() {
+      const c = document.getElementById("wandCanvas");
+      if (c && c.width > 0) {
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "rgba(7, 9, 16, 0.22)";
+        ctx.fillRect(0, 0, c.width, c.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx; p.y += p.vy; p.life -= 0.025;
+          if (p.life <= 0) { particles.splice(i, 1); continue; }
+          ctx.globalAlpha = p.life;
+          ctx.fillStyle = p.color;
+          ctx.shadowBlur = 12;
+          ctx.shadowColor = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        ctx.shadowBlur = 0;
+      }
+      requestAnimationFrame(tickParticles);
+    }
+
+    const wc = document.getElementById("wandCanvas");
+    wc.addEventListener("pointerdown", e => { wandDragging = true; const r = wc.getBoundingClientRect(); spawnParticles((e.clientX - r.left)/r.width, (e.clientY - r.top)/r.height, "#a78bfa", 8); });
+    wc.addEventListener("pointermove", e => { if (!wandDragging) return; const r = wc.getBoundingClientRect(); spawnParticles((e.clientX - r.left)/r.width, (e.clientY - r.top)/r.height, "#38bdf8", 5); });
+    window.addEventListener("pointerup", () => { wandDragging = false; melDragging = false; });
+
+    function updateKnobUI(delta) {
+      knobDisplayVal = Math.max(0, Math.min(100, knobDisplayVal + delta * 3));
+      document.getElementById("knobVal").textContent = knobDisplayVal;
+      document.getElementById("knobDial").style.setProperty("--knob-deg", `${Math.round((knobDisplayVal / 100) * 270)}deg`);
+    }
+    async function simKnob(delta) {
+      await fetch("/api/simulate/knob", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ delta }) });
+    }
+
+    // ================== 旋律琴键（支持滑动扫弦） ==================
+    const SCALES = {
+      pentatonic: [{n:"C4",m:60},{n:"D4",m:62},{n:"E4",m:64},{n:"G4",m:67},{n:"A4",m:69},{n:"C5",m:72},{n:"D5",m:74},{n:"E5",m:76},{n:"G5",m:79},{n:"A5",m:81}],
+      major: [{n:"C4",m:60},{n:"D4",m:62},{n:"E4",m:64},{n:"F4",m:65},{n:"G4",m:67},{n:"A4",m:69},{n:"B4",m:71},{n:"C5",m:72},{n:"D5",m:74},{n:"E5",m:76}],
+      minor: [{n:"A3",m:57},{n:"B3",m:59},{n:"C4",m:60},{n:"D4",m:62},{n:"E4",m:64},{n:"F4",m:65},{n:"G4",m:67},{n:"A4",m:69},{n:"B4",m:71},{n:"C5",m:72}]
+    };
+    let lastMelNote = -1;
+
+    function selectScale(scaleKey) {
+      currentScale = scaleKey;
+      document.querySelectorAll("#scaleSeg .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.scale === scaleKey));
+      renderMelodyRibbon();
+    }
+
+    function midiToFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+    function playMelodyNote(midi, fromUser = false) {
+      if (!ensureAudioReady(fromUser)) return;
+      const now = audioCtx.currentTime;
+      const timbre = document.getElementById("melTimbre").value;
+      const freq = midiToFreq(midi);
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      if (timbre === "guzheng") {
+        osc.type = "sawtooth";
+        const flt = audioCtx.createBiquadFilter();
+        flt.type = "lowpass";
+        flt.frequency.setValueAtTime(freq * 4, now);
+        flt.frequency.exponentialRampToValueAtTime(freq * 1.1, now + 0.55);
+        gain.gain.setValueAtTime(melVolume * 0.35, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+        osc.connect(flt).connect(gain).connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.72);
+      } else if (timbre === "musicbox") {
+        osc.type = "sine";
+        gain.gain.setValueAtTime(melVolume * 0.4, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.5);
+      } else {
+        osc.type = "triangle";
+        gain.gain.setValueAtTime(melVolume * 0.32, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.47);
+      }
+      if (midiEnabled) {
+        fetch("/api/midi/note", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ midi_note: midi, vel: Math.round(melVolume * 120) }) }).catch(() => {});
+      }
+    }
+
+    function renderMelodyRibbon() {
+      const box = document.getElementById("melodyRibbon");
+      const scale = SCALES[currentScale] || SCALES.pentatonic;
+      box.innerHTML = scale.map((item, i) => `
+        <div class="mel-key" data-idx="${i}"
+             onpointerdown="melDragging=true;activateMelKey(${i}, true)"
+             onpointerenter="if(melDragging)activateMelKey(${i}, true)">
+          <strong style="font-size:17px;">${item.n}</strong>
+          <span class="muted">${i + 1}</span>
+        </div>
+      `).join("");
+    }
+
+    function activateMelKey(idx, fromUser = false) {
+      const scale = SCALES[currentScale] || SCALES.pentatonic;
+      const clamped = Math.max(0, Math.min(scale.length - 1, idx));
+      const item = scale[clamped];
+      document.querySelectorAll(".mel-key").forEach((el, i) => el.classList.toggle("active", i === clamped));
+      document.getElementById("activeNoteName").textContent = item.n;
+      playMelodyNote(item.m, fromUser);
+    }
+
+    function handleMelodySSE(d) {
+      if (d.s === "L") {
+        melVolume = Math.max(0.15, Math.min(1.0, (d.roll + 60) / 120));
+        const pct = Math.round(melVolume * 100);
+        document.getElementById("melVolText").textContent = `${pct}%`;
+        document.getElementById("melVolBar").style.width = `${pct}%`;
+        return;
+      }
+      const scale = SCALES[currentScale] || SCALES.pentatonic;
+      const idx = Math.round(Math.max(0, Math.min(1, (d.pitch + 35) / 80)) * (scale.length - 1));
+      if (d.btn === 1 && idx !== lastMelNote) {
+        lastMelNote = idx;
+        activateMelKey(idx, false);
+      } else if (d.btn === 0) {
+        lastMelNote = -1;
+        document.querySelectorAll(".mel-key").forEach(el => el.classList.remove("active"));
+      }
+    }
+
+    // ================== 设备状态 / 调参 / MIDI ==================
+    function updateStickPill(side, online, mode) {
+      const dot = document.getElementById(`stick${side}Dot`);
+      if (!dot) return;
+      dot.className = "dot" + (online ? (mode === "wand" ? " wand" : mode === "melody" ? " melody" : " online") : "");
+    }
+
+    function updatePose(side, d) {
+      document.getElementById(`pose${side}Text`).textContent = `Yaw ${Math.round(d.yaw)}° · Pitch ${Math.round(d.pitch)}° · Roll ${Math.round(d.roll)}°`;
+      const mapVal = v => Math.max(0, Math.min(88, 44 + (v / 90) * 44));
+      document.getElementById(`pose${side}Yaw`).style.left = `${mapVal(d.yaw)}%`;
+      document.getElementById(`pose${side}Pitch`).style.left = `${mapVal(d.pitch)}%`;
+      document.getElementById(`pose${side}YawV`).textContent = `${Math.round(d.yaw)}°`;
+      document.getElementById(`pose${side}PitchV`).textContent = `${Math.round(d.pitch)}°`;
+      if (d.mag !== undefined) updateHwCard(side, d);
+    }
+
+    function updateHwCard(side, d) {
+      const badge = document.getElementById(`hwMag${side}`);
+      badge.textContent = d.mag === "NONE" ? "纯 6 轴" : (d.mag || "未连接");
+      document.getElementById(`hwCal${side}`).textContent = d.mag_cal ? "已校准" : "未校准";
+      document.getElementById(`hwUseMag${side}`).textContent = d.use_mag ? "已开启" : "关闭";
+      document.getElementById(`hwTemp${side}`).textContent = `${Number(d.temp || 0).toFixed(1)}°C`;
+      document.getElementById(`hwAlt${side}`).textContent = `${Number(d.alt || 0).toFixed(2)}m`;
+    }
+
+    function applyCfgToSliders(cfg) {
+      if (!cfg) return;
+      if (cfg.hit_gyro !== undefined) { document.getElementById("cfgGyro").value = cfg.hit_gyro; document.getElementById("cfgGyroV").textContent = Math.round(cfg.hit_gyro) + "°/s"; }
+      if (cfg.hit_jerk !== undefined) { document.getElementById("cfgJerk").value = Math.round(cfg.hit_jerk * 10); document.getElementById("cfgJerkV").textContent = Number(cfg.hit_jerk).toFixed(1) + "g"; }
+      if (cfg.cooldown !== undefined) { document.getElementById("cfgCool").value = cfg.cooldown; document.getElementById("cfgCoolV").textContent = Math.round(cfg.cooldown) + "ms"; }
+      if (cfg.use_mag !== undefined) document.getElementById("cfgUseMag").checked = Boolean(cfg.use_mag);
+      if (cfg.swap_pr !== undefined) document.getElementById("cfgSwapPR").checked = Boolean(cfg.swap_pr);
+      if (cfg.invert_hit !== undefined) document.getElementById("cfgInvert").checked = Boolean(cfg.invert_hit);
+    }
+
+    async function pushStickConfig() {
+      const side = document.getElementById("cfgTarget").value;
+      const cfg = {
+        hit_gyro: parseFloat(document.getElementById("cfgGyro").value),
+        hit_jerk: parseFloat(document.getElementById("cfgJerk").value) / 10,
+        cooldown: parseInt(document.getElementById("cfgCool").value, 10),
+        use_mag: document.getElementById("cfgUseMag").checked ? 1 : 0,
+        swap_pr: document.getElementById("cfgSwapPR").checked ? 1 : 0,
+        invert_hit: document.getElementById("cfgInvert").checked ? 1 : 0
+      };
+      const data = await (await fetch("/api/stick/config", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ side, cfg }) })).json();
+      showToast(data.sent_to?.length ? `已下发到：${data.sent_to.join(" / ")}` : "当前没有在线棒子，参数已暂存");
+    }
+
+    async function sendStickCmd(side, cmd) {
+      const data = await (await fetch("/api/stick/command", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ side, cmd }) })).json();
+      if (cmd === "cal_mag") showToast(data.sent_to?.length ? "请拿棒子在空中慢速画「8」字 10 秒" : "目标棒子当前离线");
+      else showToast(data.sent_to?.length ? "已发送回正指令" : "目标棒子当前离线");
+    }
+
+    async function switchStickMode(side, mode) {
+      const data = await (await fetch("/api/stick/command", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ side, cmd:"mode", m: mode }) })).json();
+      const zh = mode === "wand" ? "魔棒" : mode === "melody" ? "旋律" : "架子鼓";
+      showToast(data.sent_to?.length ? `已切换双棒到「${zh}」模式` : "目标棒子当前离线");
+    }
+
+    function syncDryRunUI(dry) {
+      document.getElementById("dryRunToggle").checked = Boolean(dry);
+      document.getElementById("dryBanner").classList.toggle("show", Boolean(dry));
+    }
+
+    async function setDryRun(checked) {
+      await fetch("/api/dry_run", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ dry_run: checked }) });
+      syncDryRunUI(checked);
+      showToast(checked ? "已开启演练模式" : "已退出演练模式，将真实控制 Mac");
+    }
+
+    function syncMidiBtn(st) {
+      midiEnabled = Boolean(st?.enabled);
+      const topBtn = document.getElementById("midiBtn");
+      const setBtn = document.getElementById("midiSettingBtn");
+      topBtn.textContent = midiEnabled ? "MIDI 已开" : "MIDI";
+      topBtn.className = midiEnabled ? "btn pill active-ok" : "btn pill";
+      setBtn.textContent = midiEnabled ? "关闭" : "开启";
+      setBtn.className = midiEnabled ? "btn sm active-ok" : "btn sm";
+    }
+
+    async function toggleMidi() {
+      const data = await (await fetch("/api/midi", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ enabled: !midiEnabled }) })).json();
+      syncMidiBtn(data.midi);
+      if (data.midi?.enabled) showToast(`已开启虚拟 MIDI：${data.midi.port_name}`);
+      else if (data.midi?.error) showToast(data.midi.error);
+      else showToast("已关闭虚拟 MIDI");
+    }
+
+    // ================== 咒语 & 映射表 ==================
+    function escapeHtml(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+    function escapeAttr(s) { return String(s ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'"); }
+
+    function appendWandLog(entry) {
+      const box = document.getElementById("wandLogs");
+      if (box.firstElementChild?.classList.contains("muted")) box.innerHTML = "";
+      const bCls = entry.method === "dtw" ? "dtw" : entry.method === "combo" ? "combo" : entry.method === "simulate" ? "sim" : "";
+      const bTxt = entry.method === "dtw" ? `DTW ${entry.distance}` : entry.method === "combo" ? "大招" : entry.method === "simulate" ? "测试" : `${Math.round((entry.confidence || 0) * 100)}%`;
+      const okColor = entry.action?.ok ? "#6ee7b7" : "#fda4af";
+      const label = entry.label || entry.gesture;
+      document.getElementById("wandHud").textContent = label;
+      const div = document.createElement("div");
+      div.className = "log-item";
+      div.innerHTML = `<div class="log-top"><strong>${escapeHtml(label)}</strong><span><span class="badge ${bCls}">${bTxt}</span> <span class="muted">${new Date(entry.ts || Date.now()).toLocaleTimeString()}</span></span></div><div style="color:${okColor};">${escapeHtml(entry.action?.message || "")}</div>`;
+      box.prepend(div);
+      while (box.children.length > 20) box.lastElementChild.remove();
+      if (entry.method === "combo") triggerMagicBurst(0.5, 0.5, "#fbbf24");
+      else if (entry.gesture && entry.gesture !== "UNKNOWN") triggerMagicBurst(0.5, 0.5, "#38bdf8");
+    }
+
+    function renderSpells(spells) {
+      const box = document.getElementById("spellList");
+      if (!spells || !spells.length) { box.innerHTML = `<div class="muted">暂无自定义咒语。切回「魔法舞台」即可开始录制。</div>`; return; }
+      box.innerHTML = spells.map(sp => `<div class="spell-item"><span><strong>${escapeHtml(sp.name)}</strong> <span class="muted">· ${sp.samples} 样本</span></span><div class="row"><button class="btn sm" onclick="ensureMappingForSpell('${escapeAttr(sp.name)}')">绑定动作</button><button class="btn danger sm" onclick="deleteSpell('${escapeAttr(sp.name)}')">删除</button></div></div>`).join("");
+    }
+
+    function renderActionRow(gesture, cfg) {
+      const tr = document.createElement("tr");
+      const opts = ACTION_OPTIONS.map(o => `<option value="${o.value}" ${cfg.type === o.value ? "selected" : ""}>${o.label}</option>`).join("");
+      tr.innerHTML = `<td><input class="f-gesture" value="${escapeHtml(gesture)}" /></td><td><input class="f-label" value="${escapeHtml(cfg.label || "")}" /></td><td><select class="f-type">${opts}</select></td><td class="f-params"></td><td><div class="row" style="gap:4px;"><button class="btn sm" onclick="testRowGesture(this)">测试</button><button class="btn danger sm" onclick="this.closest('tr').remove()">删</button></div></td>`;
+      const sel = tr.querySelector(".f-type"), paramsTd = tr.querySelector(".f-params");
+      const fill = () => {
+        const t = sel.value;
+        if (t === "mac_volume_up" || t === "mac_volume_down") paramsTd.innerHTML = `<input class="f-step" type="number" min="1" max="50" value="${cfg.step ?? 10}" />`;
+        else if (t === "mac_shortcut") paramsTd.innerHTML = `<input class="f-target" value="${escapeHtml(cfg.target || "")}" placeholder="快捷指令名" />`;
+        else if (t === "open_app") paramsTd.innerHTML = `<input class="f-target" value="${escapeHtml(cfg.target || "")}" placeholder="App 名称" />`;
+        else if (t === "open_url") paramsTd.innerHTML = `<input class="f-target" value="${escapeHtml(cfg.target || "")}" placeholder="https://..." />`;
+        else if (t === "http_webhook") {
+          const hdrStr = cfg.headers ? JSON.stringify(cfg.headers) : '{"Authorization":"Bearer 令牌"}';
+          const bodyStr = cfg.body !== undefined ? (typeof cfg.body === "string" ? cfg.body : JSON.stringify(cfg.body)) : '{"entity_id":"light.desk"}';
+          paramsTd.innerHTML = `<div class="webhook-fields"><div class="row"><select class="f-method" style="width:82px;"><option ${cfg.method === "POST" || !cfg.method ? "selected" : ""}>POST</option><option ${cfg.method === "GET" ? "selected" : ""}>GET</option><option ${cfg.method === "PUT" ? "selected" : ""}>PUT</option></select><input class="f-url" style="flex:1;" value="${escapeHtml(cfg.url || "")}" placeholder="http://homeassistant.local:8123/..." /></div><input class="f-headers" value="${escapeHtml(hdrStr)}" /><textarea class="f-body">${escapeHtml(bodyStr)}</textarea></div>`;
+        } else paramsTd.innerHTML = `<span class="muted">—</span>`;
+      };
+      sel.addEventListener("change", fill); fill();
+      return tr;
+    }
+
+    function renderActionsTable(actions) {
+      currentActions = actions || {};
+      const tbody = document.getElementById("actionRows");
+      tbody.innerHTML = "";
+      Object.entries(currentActions).forEach(([g, cfg]) => tbody.appendChild(renderActionRow(g, cfg)));
+    }
+    function addMappingRow(g = "", cfg = { type:"mac_shortcut", label:"", target:"" }) { document.getElementById("actionRows").appendChild(renderActionRow(g, cfg)); }
+    function ensureMappingForSpell(name) {
+      const exists = Array.from(document.querySelectorAll("#actionRows tr")).some(r => r.querySelector(".f-gesture").value.trim() === name);
+      if (exists) return showToast(`「${name}」已在映射表中`);
+      addMappingRow(name, { type:"http_webhook", label:`咒语：${name}`, url:"", method:"POST", headers:{}, body:{} });
+      showToast(`已添加到下方映射表，填写后保存`);
+    }
+
+    function collectActionsFromTable() {
+      const out = {}, badHeaders = [];
+      document.querySelectorAll("#actionRows tr").forEach(tr => {
+        const g = tr.querySelector(".f-gesture").value.trim();
+        if (!g) return;
+        const type = tr.querySelector(".f-type").value;
+        const entry = { type, label: tr.querySelector(".f-label").value.trim() || type };
+        const stepEl = tr.querySelector(".f-step"); if (stepEl) entry.step = parseInt(stepEl.value || "10", 10);
+        const targetEl = tr.querySelector(".f-target"); if (targetEl) entry.target = targetEl.value.trim();
+        if (type === "http_webhook") {
+          entry.url = tr.querySelector(".f-url")?.value.trim() || "";
+          entry.method = tr.querySelector(".f-method")?.value || "POST";
+          const rawH = tr.querySelector(".f-headers")?.value.trim() || "";
+          try {
+            const parsed = rawH ? JSON.parse(rawH) : {};
+            if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) entry.headers = parsed;
+            else badHeaders.push(g);
+          } catch { badHeaders.push(g); }
+          const rawB = tr.querySelector(".f-body")?.value.trim() || "";
+          try { entry.body = rawB ? JSON.parse(rawB) : {}; } catch { entry.body = rawB; }
+        }
+        out[g] = entry;
+      });
+      if (badHeaders.length) { showToast(`「${badHeaders.join("、")}」的 Headers JSON 格式错误`); return null; }
+      return out;
+    }
+
+    async function saveActions() {
+      const actions = collectActionsFromTable();
+      if (!actions) return false;
+      const data = await (await fetch("/api/actions", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ actions }) })).json();
+      if (data.ok) { currentActions = data.actions; showToast("动作映射已保存"); return true; }
+      showToast("保存失败"); return false;
+    }
+
+    async function testRowGesture(btn) {
+      const g = btn.closest("tr").querySelector(".f-gesture").value.trim();
+      if (!g) return showToast("请先填写手势/咒语名称");
+      if (!(await saveActions())) return;
+      await fetch("/api/simulate/gesture", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ gesture: g }) });
+    }
+
+    function applyRecordingUI(rec) {
+      recordingState = rec || { active:false, spell_name:"", added:0 };
+      const btn = document.getElementById("recToggleBtn"), status = document.getElementById("recStatus");
+      if (recordingState.active) {
+        btn.textContent = "结束录制";
+        btn.className = "btn active-rec";
+        status.textContent = `录制中「${recordingState.spell_name}」：已录入 ${recordingState.added} 次`;
+      } else {
+        btn.textContent = "开始录制";
+        btn.className = "btn primary";
+        status.textContent = "按住魔棒按钮画同一形状 3~5 次即可学会。";
+      }
+    }
+
+    async function toggleRecording() {
+      if (!recordingState.active) {
+        const name = document.getElementById("spellNameInput").value.trim();
+        if (!name) return showToast("请先输入咒语名称");
+        const data = await (await fetch("/api/record/start", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ spell_name: name }) })).json();
+        if (data.ok) applyRecordingUI(data.recording);
+      } else {
+        const data = await (await fetch("/api/record/stop", { method:"POST" })).json();
+        if (data.ok) { applyRecordingUI(data.recording); renderSpells(data.spells); showToast("录制已结束"); }
+      }
+    }
+
+    async function deleteSpell(name) {
+      const data = await (await fetch("/api/spells/delete", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ spell_name: name }) })).json();
+      if (data.ok) { renderSpells(data.spells); showToast(`已删除「${name}」`); }
+    }
+
+    async function exportEdgeImpulse() {
+      const data = await (await fetch("/api/export/edge_impulse", { method:"POST" })).json();
+      if (data.ok) showToast(data.message || `已导出 ${data.count} 个 CSV 文件`);
+    }
+
+    // ================== SSE 实时连接 ==================
+    function applyState(state) {
+      document.getElementById("lanIp").textContent = state.lan_ip || "127.0.0.1";
+      document.getElementById("udpPort").textContent = state.udp_port || 4210;
+      syncDryRunUI(state.dry_run);
+      syncMidiBtn(state.midi);
+      ["L", "R"].forEach(s => {
+        const st = state.sticks?.[s];
+        if (!st) return;
+        updateStickPill(s, st.online, st.mode);
+        updateHwCard(s, st);
+        if (s === "R") applyCfgToSliders(st.cfg);
+      });
+      if (state.actions) renderActionsTable(state.actions);
+      if (state.spells) renderSpells(state.spells);
+      if (state.recording) applyRecordingUI(state.recording);
+      if (state.recent_wand_logs?.length) {
+        document.getElementById("wandLogs").innerHTML = "";
+        state.recent_wand_logs.forEach(appendWandLog);
+      }
+    }
+
+    function connectSSE() {
+      const es = new EventSource("/events");
+      es.addEventListener("state", e => applyState(JSON.parse(e.data)));
+      es.addEventListener("hello", e => {
+        const d = JSON.parse(e.data);
+        updateStickPill(d.s, true, d.m);
+        if (d.stick) { updateHwCard(d.s, d.stick); applyCfgToSliders(d.stick.cfg); }
+        showToast(`${d.s === "L" ? "左手棒" : "右手棒"} 已上线`);
+      });
+      es.addEventListener("mode", e => {
+        const d = JSON.parse(e.data);
+        updateStickPill(d.s, true, d.m);
+        playToneChime(d.m === "wand" ? 880 : d.m === "melody" ? 660 : 520, 0.14);
+        showToast(`${d.s === "L" ? "左手棒" : "右手棒"} → ${d.m === "wand" ? "魔棒" : d.m === "melody" ? "旋律" : "架子鼓"}`);
+      });
+      es.addEventListener("cal", e => { playToneChime(740, 0.08); showToast(`${JSON.parse(e.data).s === "L" ? "左手棒" : "右手棒"} 已回正`); });
+      es.addEventListener("pose", e => { const d = JSON.parse(e.data); updateStickPill(d.s, true, d.m); updatePose(d.s, d); });
+      es.addEventListener("hit", e => { const d = JSON.parse(e.data); updateStickPill(d.s, true, "drum"); triggerHit(d.zone, d.vel, false); });
+      es.addEventListener("knob", e => { updateKnobUI(JSON.parse(e.data).delta); });
+      es.addEventListener("knob_result", e => { const d = JSON.parse(e.data); if (d.action?.message) document.getElementById("knobStatus").textContent = d.action.message; });
+      es.addEventListener("melody", e => handleMelodySSE(JSON.parse(e.data)));
+      es.addEventListener("wand_start", e => updateStickPill(JSON.parse(e.data).s, true, "wand"));
+      es.addEventListener("wand_cancel", e => updateStickPill(JSON.parse(e.data).s, true, "wand"));
+      es.addEventListener("wand_trace", e => { const d = JSON.parse(e.data); spawnParticles(d.x, d.y, d.s === "L" ? "#a78bfa" : "#38bdf8", 5); });
+      es.addEventListener("wand_result", e => appendWandLog(JSON.parse(e.data)));
+      es.addEventListener("mag_cal", e => {
+        const d = JSON.parse(e.data);
+        const bar = document.getElementById(`magProg${d.s}`);
+        if (bar) bar.style.width = `${d.pct}%`;
+        if (d.done) showToast(d.mag_cal ? `${d.s === "L" ? "左手棒" : "右手棒"} 磁力计校准完成` : `${d.s} 校准样本不足，请转大一点`);
+      });
+      es.addEventListener("stick_cfg", e => { const d = JSON.parse(e.data); applyCfgToSliders(d.cfg); showToast(`${d.s === "L" ? "左手棒" : "右手棒"} 已保存新参数`); });
+      es.addEventListener("midi_state", e => syncMidiBtn(JSON.parse(e.data)));
+      es.addEventListener("record_state", e => applyRecordingUI(JSON.parse(e.data)));
+      es.addEventListener("record_sample", e => { const d = JSON.parse(e.data); renderSpells(d.spells); recordingState.added = d.added; applyRecordingUI(recordingState); showToast(d.message); });
+      es.addEventListener("spells_updated", e => renderSpells(JSON.parse(e.data).spells));
+      es.addEventListener("actions_updated", e => renderActionsTable(JSON.parse(e.data).actions));
+      es.addEventListener("dry_run", e => syncDryRunUI(JSON.parse(e.data).dry_run));
+      es.onerror = () => {};
+    }
+
+    initLoopGrid();
+    renderMelodyRibbon();
+    resizeWandCanvas();
+    tickParticles();
+    connectSSE();
+    setInterval(async () => {
+      try {
+        const s = await (await fetch("/api/state")).json();
+        updateStickPill("L", s.sticks?.L?.online, s.sticks?.L?.mode);
+        updateStickPill("R", s.sticks?.R?.online, s.sticks?.R?.mode);
+      } catch {}
+    }, 3000);
+  </script>
+</body>
+</html>

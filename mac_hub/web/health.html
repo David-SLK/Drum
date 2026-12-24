@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AirDrum 网络健康</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0d12; --surface: #121621; --surface-2: #181d2c;
+      --line: rgba(255,255,255,.08); --line-strong: rgba(255,255,255,.16);
+      --text: #f1f5ff; --muted: #9aa4bb;
+      --data: #3987e5;
+      --good: #34d399; --warn: #fbbf24; --bad: #fb7185;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+    header { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 14px 24px; border-bottom: 1px solid var(--line); }
+    h1 { font-size: 16px; margin: 0; }
+    header a { color: var(--muted); text-decoration: none; }
+    header a:hover { color: var(--text); }
+    a:focus-visible { outline: 2px solid var(--data); outline-offset: 2px; }
+    main { max-width: 1240px; margin: 0 auto; padding: 20px 24px 40px; display: grid; gap: 16px; }
+    .panel { background: var(--surface); border-radius: 12px; padding: 18px 20px; min-width: 0; }
+    #verdict { display: flex; gap: 14px; align-items: flex-start; }
+    #verdict .icon { font-size: 20px; line-height: 1.3; }
+    #verdict h2 { margin: 0; font-size: 18px; }
+    #verdict p { margin: 2px 0 0; color: var(--muted); max-width: 80ch; }
+    .good { color: var(--good); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+    .sticks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 16px; }
+    .stick-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    .stick-head h2 { font-size: 15px; margin: 0; }
+    .big { font-size: 44px; font-weight: 650; letter-spacing: -.02em; line-height: 1.15; margin-top: 6px; }
+    .big small { font-size: 17px; font-weight: 500; color: var(--muted); letter-spacing: 0; margin-left: 4px; }
+    .sub { color: var(--muted); font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+    th, td { text-align: right; padding: 6px 0 6px 10px; border-top: 1px solid var(--line); white-space: nowrap; }
+    th { color: var(--muted); font-weight: 500; font-size: 12px; border-top: 0; }
+    th, td { width: 25%; }
+    th:first-child, td:first-child { padding-left: 0; }
+    th, td { text-align: left; }
+    .chart { position: relative; margin-top: 14px; }
+    .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .chart text { fill: var(--muted); font-size: 11px; }
+    .tip { position: absolute; top: 4px; pointer-events: none; background: #232a3d; border: 1px solid var(--line-strong); border-radius: 8px; padding: 6px 10px; font-size: 12px; white-space: nowrap; display: none; z-index: 2; }
+    .facts { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 12px; font-size: 13px; color: var(--muted); }
+    .facts b { color: var(--text); font-weight: 550; }
+    .bottom { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 16px; align-items: start; }
+    .panel h3 { margin: 0 0 8px; font-size: 14px; }
+    ul { list-style: none; margin: 0; padding: 0; max-height: 260px; overflow: auto; }
+    li { display: flex; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 13px; }
+    li:first-child { border-top: 0; }
+    li time { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/">← 控制台</a>
+    <h1>网络健康</h1>
+    <span class="sub" id="meta"></span>
+  </header>
+  <main>
+    <section class="panel" id="verdict" aria-live="polite"><div class="icon">…</div><div><h2>正在连接 Hub</h2><p></p></div></section>
+    <div class="sticks" id="sticks"></div>
+    <div class="bottom">
+      <section class="panel">
+        <h3>Mac 到路由器</h3>
+        <div id="router"></div>
+      </section>
+      <section class="panel">
+        <h3>事件记录</h3>
+        <ul id="events"></ul>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const NAMES = { L: "左手棒", R: "右手棒" };
+    const COLOR = "#3987e5";
+    const $ = id => document.getElementById(id);
+    const esc = v => String(v ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const ms = v => v == null ? "–" : v < 10 ? v.toFixed(2) : v < 100 ? v.toFixed(1) : Math.round(v).toString();
+    const pct = v => v == null ? "–" : `${v}%`;
+    const hover = {};
+    let last = null;
+
+    // 正常几毫秒、尖峰几百毫秒，用对数轴（1–1000ms）
+    const W = 560, H = 190, PL = 44, PR = 8, PT = 8, PB = 34;
+    const y = v => PT + (H - PT - PB) * (1 - (Math.log10(Math.min(1000, Math.max(1, v)))) / 3);
+    const x = (i, n) => PL + (W - PL - PR) * i / (n - 1);
+
+    function chart(id, hist) {
+      const n = hist.length;
+      let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="最近两分钟每秒延迟中位数" data-chart="${id}">`;
+      for (const t of [1, 10, 100, 1000]) {
+        s += `<line x1="${PL}" x2="${W - PR}" y1="${y(t)}" y2="${y(t)}" stroke="rgba(255,255,255,.08)"/><text x="${PL - 8}" y="${y(t) + 4}" text-anchor="end">${t}</text>`;
+      }
+      s += `<text x="${PL}" y="${H - 2}">2 分钟前</text><text x="${W - PR}" y="${H - 2}" text-anchor="end">现在</text>`;
+      let d = "", pen = false;
+      hist.forEach((b, i) => {
+        if (b && b.med != null) { d += `${pen ? "L" : "M"}${x(i, n).toFixed(1)},${y(b.med).toFixed(1)}`; if (!pen) d += "h0.01"; pen = true; }
+        else pen = false;
+      });
+      s += `<path d="${d}" fill="none" stroke="${COLOR}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+      hist.forEach((b, i) => { if (b && b.lost) s += `<rect x="${(x(i, n) - 1.5).toFixed(1)}" y="${H - PB + 6}" width="3" height="6" fill="#fb7185"/>`; });
+      const h = hover[id];
+      let tip = "";
+      if (h != null) {
+        s += `<line x1="${x(h, n)}" x2="${x(h, n)}" y1="${PT}" y2="${H - PB}" stroke="rgba(255,255,255,.35)"/>`;
+        const b = hist[h], left = h / n < .5;
+        const text = !b ? "没有探测" : b.med == null ? "全部丢失" : `${ms(b.med)} ms，最慢 ${ms(b.max)} ms${b.lost ? `，丢 ${b.lost} 个` : ""}`;
+        tip = `<div class="tip" style="display:block;${left ? "left" : "right"}:${left ? (x(h, n) / W * 100 + 2) : (100 - x(h, n) / W * 100 + 2)}%"><div class="sub">${n - h} 秒前</div>${text}</div>`;
+      }
+      return `<div class="sub" style="margin-top:16px">延迟（毫秒，对数刻度）。横轴下方的红色标记表示有心跳丢失。</div><div class="chart">${s}</svg>${tip}</div>`;
+    }
+
+    const statTable = st => `<table><thead><tr><th>较慢 5%</th><th>最慢</th><th>平均</th><th>丢包</th></tr></thead>
+      <tbody><tr><td>${ms(st?.p95)} ms</td><td>${ms(st?.max)} ms</td><td>${ms(st?.mean)} ms</td><td>${pct(st?.loss_pct)}</td></tr></tbody></table>`;
+
+    function grade(st) {
+      if (!st.online) return st.reachable ? ["bad", "✕ 能 ping 通，但没有数据"] : ["bad", "✕ 离线"];
+      if ((st.stats?.loss_pct ?? 0) > 5 || (st.stats?.p95 ?? 0) > 50) return ["warn", "▲ 不稳定"];
+      return ["good", "✓ 正常"];
+    }
+
+    function stickPanel(side, st) {
+      const net = st.net || {};
+      const [cls, label] = grade(st);
+      const facts = [];
+      if (st.new_firmware) {
+        facts.push(`信号 <b>${net.wifi ? `${net.rssi} dBm（${net.rssi >= -60 ? "强" : net.rssi >= -70 ? "一般" : "弱"}）` : "未连接"}</b>`);
+        if (net.wifi) facts.push(`信道 <b>${net.ch}</b>`);
+        facts.push(`Wi-Fi 掉线 <b>${net.drops ?? 0} 次</b>`);
+        facts.push(`棒子最长卡顿 <b>${ms((net.loop_us || 0) / 1000)} ms</b>`);
+        facts.push(`数据丢失 <b>${pct(st.msg_loss_pct)}</b>`);
+        facts.push(`重启 <b>${st.reboots} 次</b>`);
+      } else if (st.last_seen_s != null) facts.push(`<span class="warn">旧固件：延迟由系统 ping 测得。刷入 V2.2 后可看到信号和掉线次数</span>`);
+      facts.push(`消息 <b>${st.msg_rate}/秒</b>`);
+      if (!st.online && st.last_seen_s != null) facts.push(`最后收到 <b>${Math.round(st.last_seen_s)} 秒前</b>`);
+      return `<section class="panel">
+        <div class="stick-head"><h2>${NAMES[side]} <span class="sub">${esc(st.ip || "未发现")}</span></h2><span class="${cls}">${label}</span></div>
+        <div class="big">${ms(st.stats?.median)}<small>ms 往返延迟</small></div>
+        <div class="sub">最近 10 秒的中位数</div>
+        ${statTable(st.stats)}
+        ${chart(side, st.history)}
+        <div class="facts">${facts.map(f => `<span>${f}</span>`).join("")}</div>
+      </section>`;
+    }
+
+    const AWDL_TIP = "Mac 的 AirDrop 无线正在运行，会反复占用 Wi-Fi，很可能是延迟尖峰的来源。演示前在终端运行：sudo ifconfig awdl0 down";
+    function verdict(d) {
+      const S = ["L", "R"], st = d.sticks, r = d.router.stats;
+      const routerBad = r && (r.loss_pct > 5 || r.p95 > 50);
+      const off = S.filter(s => !st[s].online);
+      if (off.length) {
+        return ["bad", "✕", off.length === 2 ? "两根棒子都离线" : `${NAMES[off[0]]}离线`,
+          off.some(s => st[s].reachable) ? "棒子还连着 Wi-Fi，但没有发来数据。按一下棒子上的 RESET。"
+          : r && r.loss_pct > 20 ? "Mac 到路由器本身就在丢包，先检查 Mac 的 Wi-Fi。"
+          : "检查电池，并确认棒子和 Mac 连的是同一个 Wi-Fi。"];
+      }
+      const shaky = S.filter(s => grade(st[s])[0] !== "good");
+      if (shaky.length) {
+        const why = !routerBad ? "Mac 到路由器正常，问题在棒子这一侧：靠近路由器，检查天线和电量。"
+          : d.awdl ? AWDL_TIP : "Mac 到路由器也在抖动，问题在 Wi-Fi 网络，不在棒子。换成手机热点或专用路由器会更稳。";
+        return ["warn", "▲", `${shaky.map(s => NAMES[s]).join("和")}能用，但延迟不稳定`, why];
+      }
+      return ["good", "✓", "两根棒子都正常", d.awdl ? AWDL_TIP : "延迟和丢包都在正常范围内。"];
+    }
+
+    function render(d) {
+      const [cls, icon, title, text] = verdict(d);
+      $("verdict").innerHTML = `<div class="icon ${cls}">${icon}</div><div><h2>${esc(title)}</h2><p>${esc(text)}</p></div>`;
+      $("meta").textContent = `Mac ${d.lan_ip} · Hub 已运行 ${Math.floor(d.uptime_s / 60)} 分 ${d.uptime_s % 60} 秒`;
+      $("sticks").innerHTML = ["L", "R"].map(s => stickPanel(s, d.sticks[s])).join("");
+      const r = d.router.stats;
+      $("router").innerHTML = `<div class="sub">${esc(d.router.ip || "没有网关")}。如果这里也慢或丢包，问题在 Mac 的网络，不在棒子。</div>
+        <div class="big" style="font-size:28px">${ms(r?.median)}<small>ms</small></div>${statTable(r)}
+        ${chart("router", d.router.history)}
+        <div class="facts"><span>AirDrop 无线 <b class="${d.awdl ? "warn" : "good"}">${d.awdl ? "▲ 运行中" : "✓ 已关闭"}</b></span></div>`;
+      const mark = { good: "✓", warn: "▲", bad: "✕" };
+      $("events").innerHTML = d.events.length ? d.events.map(e => `<li><time>${new Date(e.ts * 1000).toLocaleTimeString("zh-CN", { hour12: false })}</time><span class="${esc(e.level)}">${mark[e.level] || ""}</span><span>${e.s ? NAMES[e.s] + "：" : ""}${esc(e.text)}</span></li>`).join("") : `<li class="sub">还没有事件</li>`;
+    }
+
+    document.addEventListener("pointermove", e => {
+      const svg = e.target.closest?.("svg[data-chart]");
+      const before = JSON.stringify(hover);
+      for (const k in hover) delete hover[k];
+      if (svg && last) {
+        const box = svg.getBoundingClientRect();
+        const n = last.router.history.length;
+        const i = Math.round(((e.clientX - box.left) / box.width * W - PL) / (W - PL - PR) * (n - 1));
+        if (i >= 0 && i < n) hover[svg.dataset.chart] = i;
+      }
+      if (last && JSON.stringify(hover) !== before) render(last);
+    });
+
+    async function poll() {
+      try {
+        last = await (await fetch("/api/health", { signal: AbortSignal.timeout(3000) })).json();
+        render(last);
+      } catch {
+        $("verdict").innerHTML = `<div class="icon bad">✕</div><div><h2>Hub 没有运行</h2><p>下面是停止前的最后数据。在终端运行 python3 mac_hub/server.py 启动它。</p></div>`;
+      }
+    }
+    poll();
+    setInterval(poll, 1000);
+  </script>
+</body>
+</html>

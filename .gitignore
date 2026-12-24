@@ -1,0 +1,22 @@
+# macOS
+.DS_Store
+._*
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Temporary / exports
+*.log
+*.tmp
+*.csv
+exports/
+
+# Arduino / IDE
+.vscode/
+.idea/
+build/
+.pio/

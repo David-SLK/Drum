@@ -1,0 +1,47 @@
+{
+  "SWIPE_RIGHT": {
+    "type": "ppt_next",
+    "label": "PPT 下一页 / 右方向键",
+    "target": ""
+  },
+  "SWIPE_LEFT": {
+    "type": "ppt_prev",
+    "label": "PPT 上一页 / 左方向键",
+    "target": ""
+  },
+  "FLICK_UP": {
+    "type": "mac_volume_up",
+    "label": "Mac 音量 +10",
+    "step": 10
+  },
+  "FLICK_DOWN": {
+    "type": "mac_volume_down",
+    "label": "Mac 音量 -10",
+    "step": 10
+  },
+  "TWIST_CW": {
+    "type": "media_play_pause",
+    "label": "播放 / 暂停音乐",
+    "target": ""
+  },
+  "TWIST_CCW": {
+    "type": "mac_mute",
+    "label": "静音 / 取消静音",
+    "target": ""
+  },
+  "COMBO_CROSS": {
+    "type": "mac_mute",
+    "label": "双手交叉大招：一键静音",
+    "target": ""
+  },
+  "COMBO_SPREAD": {
+    "type": "media_play_pause",
+    "label": "双手拉开大招：播放/暂停",
+    "target": ""
+  },
+  "COMBO_RAISE": {
+    "type": "mac_volume_up",
+    "label": "双手上举大招：音量 +15",
+    "step": 15
+  }
+}

@@ -1,0 +1,465 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 880" width="1400" height="880" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Helvetica Neue', Arial, sans-serif">
+  <defs>
+    <!-- Subtle engineering dot grid -->
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.8" fill="#cbd5e1" opacity="0.55"/>
+    </pattern>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.07"/>
+    </filter>
+  </defs>
+
+  <!-- Canvas background -->
+  <rect width="1400" height="880" fill="#ffffff"/>
+  <rect x="16" y="16" width="1368" height="848" rx="8" fill="#fcfdff" stroke="#1e293b" stroke-width="2"/>
+  <rect x="22" y="22" width="1356" height="836" rx="5" fill="url(#grid)" stroke="#94a3b8" stroke-width="0.7"/>
+
+  <!-- Top Header Banner -->
+  <rect x="22" y="22" width="1356" height="54" fill="#0f172a"/>
+  <text x="44" y="48" fill="#f8fafc" font-size="18" font-weight="700" letter-spacing="0.4">WIRELESS AIRDRUM &amp; SMART CONTROL WAND — CIRCUIT SCHEMATIC</text>
+  <text x="44" y="66" fill="#94a3b8" font-size="11.5">Single Stick Unit (Build 2 Identical Units: Left 'L' &amp; Right 'R')  •  MCU: Seeed Studio XIAO ESP32-C3  •  IMU: GY-87 10-DOF  •  3.3V Logic Safe</text>
+  <rect x="1222" y="34" width="134" height="30" rx="5" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+  <text x="1289" y="53" fill="#38bdf8" font-size="12" font-weight="700" text-anchor="middle">REV 2.0  |  10-DOF</text>
+
+  <!-- ==================== SECTION LABELS ==================== -->
+  <text x="46" y="102" fill="#475569" font-size="11" font-weight="700" letter-spacing="0.8">A. POWER &amp; DISCONNECT</text>
+  <text x="46" y="302" fill="#475569" font-size="11" font-weight="700" letter-spacing="0.8">B. USER INPUT (ACTIVE LOW)</text>
+  <text x="492" y="102" fill="#475569" font-size="11" font-weight="700" letter-spacing="0.8">C. MICROCONTROLLER (U1)</text>
+  <text x="912" y="102" fill="#475569" font-size="11" font-weight="700" letter-spacing="0.8">D. 10-DOF SENSOR MODULE (U2)</text>
+
+  <!-- ==================== A. POWER SUBSYSTEM (BT1 + J1) ==================== -->
+  <!-- BT1 LiPo Battery -->
+  <g filter="url(#shadow)">
+    <rect x="46" y="116" width="152" height="122" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+  </g>
+  <rect x="46" y="116" width="152" height="24" rx="8" fill="#fee2e2"/>
+  <rect x="46" y="130" width="152" height="10" fill="#fee2e2"/>
+  <text x="122" y="132" fill="#991b1b" font-size="11" font-weight="700" text-anchor="middle">BT1 · LiPo BATTERY</text>
+
+  <!-- Battery Schematic Symbol -->
+  <line x1="92" y1="168" x2="108" y2="168" stroke="#dc2626" stroke-width="2"/>
+  <line x1="108" y1="154" x2="108" y2="182" stroke="#dc2626" stroke-width="2.5"/>
+  <line x1="118" y1="160" x2="118" y2="176" stroke="#1e293b" stroke-width="2.5"/>
+  <line x1="118" y1="168" x2="134" y2="168" stroke="#1e293b" stroke-width="2"/>
+  <text x="96" y="159" fill="#dc2626" font-size="11" font-weight="700">+</text>
+  <text x="124" y="159" fill="#1e293b" font-size="12" font-weight="700">−</text>
+  <text x="122" y="198" fill="#0f172a" font-size="11" font-weight="700" text-anchor="middle">3.7V / 800mAh (1S)</text>
+  <text x="122" y="213" fill="#475569" font-size="9.5" text-anchor="middle">Built-in PCM Protection</text>
+  <text x="122" y="227" fill="#64748b" font-size="8.1" text-anchor="middle">(380mA chg ≈ 0.48C, safe ≥250mAh)</text>
+
+  <!-- J1 JST PH2.0 Connector -->
+  <g filter="url(#shadow)">
+    <rect x="242" y="128" width="112" height="98" rx="7" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+  </g>
+  <rect x="242" y="128" width="112" height="22" rx="7" fill="#fef3c7"/>
+  <rect x="242" y="140" width="112" height="10" fill="#fef3c7"/>
+  <text x="298" y="143" fill="#92400e" font-size="10.5" font-weight="700" text-anchor="middle">J1 · JST PH2.0</text>
+  <text x="298" y="174" fill="#dc2626" font-size="10.5" font-weight="700" text-anchor="middle">Pin 1: + (RED)</text>
+  <text x="298" y="200" fill="#1e293b" font-size="10.5" font-weight="700" text-anchor="middle">Pin 2: − (BLK)</text>
+  <text x="298" y="218" fill="#b45309" font-size="8.8" font-weight="600" text-anchor="middle">Verify polarity!</text>
+
+  <!-- Wires BT1 <-> J1 -->
+  <line x1="198" y1="168" x2="242" y2="168" stroke="#dc2626" stroke-width="2.4"/>
+  <circle cx="198" cy="168" r="3" fill="#dc2626"/>
+  <circle cx="242" cy="168" r="3" fill="#dc2626"/>
+  <polyline points="198,196 242,196" fill="none" stroke="#1e293b" stroke-width="2.4"/>
+  <circle cx="198" cy="196" r="3" fill="#1e293b"/>
+  <circle cx="242" cy="196" r="3" fill="#1e293b"/>
+
+  <!-- Wires J1 -> U1 BAT− (top, near D2) / BAT+ (bottom, near D3) -->
+  <polyline points="354,196 402,196 402,210 490,210" fill="none" stroke="#1e293b" stroke-width="2.4"/>
+  <circle cx="354" cy="196" r="3" fill="#1e293b"/>
+  <text x="378" y="190" fill="#1e293b" font-size="9.2" font-weight="700" text-anchor="middle">BAT−</text>
+
+  <path d="M 354 168 L 426 168 L 426 204 A 6 6 0 0 1 426 216 L 426 232 L 490 232" fill="none" stroke="#dc2626" stroke-width="2.4"/>
+  <circle cx="354" cy="168" r="3" fill="#dc2626"/>
+  <text x="390" y="162" fill="#dc2626" font-size="9.2" font-weight="700" text-anchor="middle">BAT+</text>
+
+  <!-- Polarity Caution Box -->
+  <rect x="46" y="248" width="320" height="32" rx="5" fill="#fff7ed" stroke="#f97316" stroke-width="1"/>
+  <text x="206" y="268" fill="#c2410c" font-size="9.1" font-weight="600" text-anchor="middle">⚠ Check PH2.0 polarity visually! Reversing damages charger IC.</text>
+
+  <!-- ==================== B. PUSH BUTTON (SW1) ==================== -->
+  <g filter="url(#shadow)">
+    <rect x="46" y="316" width="320" height="126" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+  </g>
+  <rect x="46" y="316" width="320" height="24" rx="8" fill="#f3e8ff"/>
+  <rect x="46" y="330" width="320" height="10" fill="#f3e8ff"/>
+  <text x="206" y="332" fill="#6b21a8" font-size="11" font-weight="700" text-anchor="middle">SW1 · TACTILE PUSH BUTTON</text>
+
+  <!-- Tactile switch schematic symbol -->
+  <line x1="150" y1="378" x2="184" y2="378" stroke="#1e293b" stroke-width="2.2"/>
+  <circle cx="184" cy="378" r="3.5" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+  <circle cx="222" cy="378" r="3.5" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+  <line x1="186" y1="373" x2="220" y2="361" stroke="#334155" stroke-width="2.2"/>
+  <line x1="203" y1="367" x2="203" y2="354" stroke="#334155" stroke-width="1.8"/>
+  <line x1="194" y1="354" x2="212" y2="354" stroke="#334155" stroke-width="2"/>
+  <line x1="222" y1="378" x2="256" y2="378" stroke="#7c3aed" stroke-width="2.2"/>
+  <text x="206" y="410" fill="#334155" font-size="10" font-weight="600" text-anchor="middle">6×6mm Momentary (Active LOW)</text>
+  <text x="206" y="426" fill="#64748b" font-size="9.2" text-anchor="middle">Uses internal ~45kΩ INPUT_PULLUP (No R needed)</text>
+
+  <!-- SW1 Pin 1 (Left) -> left margin -> GND symbol outside box -->
+  <polyline points="150,378 72,378 72,464" fill="none" stroke="#1e293b" stroke-width="2.2"/>
+  <line x1="58" y1="464" x2="86" y2="464" stroke="#1e293b" stroke-width="2.4"/>
+  <line x1="63" y1="471" x2="81" y2="471" stroke="#1e293b" stroke-width="2"/>
+  <line x1="68" y1="478" x2="76" y2="478" stroke="#1e293b" stroke-width="1.6"/>
+  <text x="72" y="494" fill="#1e293b" font-size="10" font-weight="700" text-anchor="middle">GND</text>
+
+  <!-- SW1 Pin 2 (Right) -> U1 D2 (GPIO4), straight right and slightly up -->
+  <polyline points="256,378 392,378 392,354 490,354" fill="none" stroke="#7c3aed" stroke-width="2.3"/>
+  <text x="438" y="347" fill="#7c3aed" font-size="9.5" font-weight="700" text-anchor="middle">BTN_SIG</text>
+
+  <!-- Engineering Design Notes Box -->
+  <rect x="46" y="510" width="320" height="106" rx="7" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="60" y="530" fill="#0f172a" font-size="10.5" font-weight="700">KEY ELECTRICAL SAFETY &amp; DESIGN NOTES</text>
+  <text x="60" y="548" fill="#334155" font-size="9.6">• GY-87 powered via <tspan font-weight="700" fill="#dc2626">3.3V pin</tspan>, bypassing onboard LDO.</text>
+  <text x="60" y="564" fill="#334155" font-size="9.6">• Eliminates 5V I²C pull-up risk to ESP32-C3 GPIOs.</text>
+  <text x="60" y="580" fill="#334155" font-size="9.6">• Strapping pins <tspan font-weight="700">D0 / D8 / D9</tspan> kept unused for safe boot.</text>
+  <text x="60" y="596" fill="#334155" font-size="9.6">• Common GND plane ties Battery, XIAO, GY-87 &amp; Button.</text>
+
+  <!-- ==================== C. U1: XIAO ESP32-C3 ==================== -->
+  <!-- USB-C Connector protrusion -->
+  <rect x="560" y="114" width="80" height="24" rx="5" fill="#cbd5e1" stroke="#334155" stroke-width="1.6"/>
+  <text x="600" y="130" fill="#1e293b" font-size="10" font-weight="700" text-anchor="middle">USB-C</text>
+
+  <!-- Main PCB Body -->
+  <g filter="url(#shadow)">
+    <rect x="490" y="136" width="220" height="404" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+  </g>
+  <rect x="490" y="136" width="220" height="36" rx="10" fill="#0284c7"/>
+  <rect x="490" y="160" width="220" height="12" fill="#0284c7"/>
+  <text x="600" y="156" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">U1 · XIAO ESP32-C3</text>
+  <text x="600" y="168" fill="#e0f2fe" font-size="9" text-anchor="middle">RISC-V 160MHz • 4MB Flash • 2.4GHz</text>
+
+  <!-- Underside Battery Pads Sub-box (VERIFIED FROM PHOTO: TOP=− near D2, BOTTOM=+ near D3) -->
+  <rect x="500" y="180" width="200" height="64" rx="6" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="600" y="194" fill="#991b1b" font-size="8" font-weight="700" text-anchor="middle">BACK PADS (USB UP: TOP=−, BOT=+)</text>
+  <circle cx="490" cy="210" r="4" fill="#1e293b"/>
+  <text x="506" y="214" fill="#1e293b" font-size="10.2" font-weight="700">BAT− <tspan font-size="7.8" fill="#64748b">(near D2)</tspan></text>
+  <circle cx="490" cy="232" r="4" fill="#dc2626"/>
+  <text x="506" y="236" fill="#dc2626" font-size="10.2" font-weight="700">BAT+ <tspan font-size="7.8" fill="#b91c1c">(near D3)</tspan></text>
+  <text x="692" y="226" fill="#b91c1c" font-size="8.3" text-anchor="end">CH LED = Chg</text>
+
+  <!-- Subtle CH LED marker next to USB-C top-right -->
+  <rect x="652" y="124" width="38" height="10" rx="2" fill="#fee2e2" stroke="#ef4444" stroke-width="0.7"/>
+  <text x="671" y="132" fill="#991b1b" font-size="6.8" font-weight="700" text-anchor="middle">CH LED</text>
+
+  <!-- Divider label -->
+  <text x="600" y="260" fill="#64748b" font-size="9" font-weight="700" text-anchor="middle">TOP VIEW — 3.3V LOGIC ONLY</text>
+  <line x1="504" y1="265" x2="696" y2="265" stroke="#e2e8f0" stroke-width="1"/>
+
+  <!-- U1 Left Pins (y = 282, 318, 354, 390, 426, 462, 498) -->
+  <!-- D0 -->
+  <circle cx="490" cy="282" r="3.5" fill="#94a3b8"/>
+  <text x="502" y="286" fill="#64748b" font-size="10.5" font-weight="600">D0 <tspan font-size="8.5">(GPIO2/STR)</tspan></text>
+  <text x="478" y="285" fill="#94a3b8" font-size="9" text-anchor="end">NC ×</text>
+  <!-- D1 -->
+  <circle cx="490" cy="318" r="3.5" fill="#10b981"/>
+  <text x="502" y="322" fill="#0f172a" font-size="10.5" font-weight="600">D1 <tspan font-size="8.5" fill="#64748b">(GPIO3)</tspan></text>
+  <line x1="468" y1="318" x2="486" y2="318" stroke="#10b981" stroke-width="1.5" stroke-dasharray="3 2"/>
+  <text x="464" y="321" fill="#059669" font-size="8.5" font-weight="700" text-anchor="end">[M1_OPT]</text>
+  <!-- D2 (USED: Button) -->
+  <circle cx="490" cy="354" r="4" fill="#7c3aed"/>
+  <text x="502" y="358" fill="#5b21b6" font-size="11" font-weight="700">D2 <tspan font-size="8.5">(GPIO4)</tspan></text>
+  <!-- D3 -->
+  <circle cx="490" cy="390" r="3.5" fill="#10b981"/>
+  <text x="502" y="394" fill="#0f172a" font-size="10.5" font-weight="600">D3 <tspan font-size="8.5" fill="#64748b">(GPIO5)</tspan></text>
+  <line x1="468" y1="390" x2="486" y2="390" stroke="#10b981" stroke-width="1.5" stroke-dasharray="3 2"/>
+  <text x="464" y="393" fill="#059669" font-size="8.5" font-weight="700" text-anchor="end">[IR_OPT]</text>
+  <!-- D4 (USED: I2C SDA) -->
+  <circle cx="490" cy="426" r="4" fill="#2563eb"/>
+  <text x="502" y="430" fill="#1d4ed8" font-size="11" font-weight="700">D4 <tspan font-size="8.5">(GPIO6/SDA)</tspan></text>
+  <!-- D5 (USED: I2C SCL) -->
+  <circle cx="490" cy="462" r="4" fill="#ea580c"/>
+  <text x="502" y="466" fill="#c2410c" font-size="11" font-weight="700">D5 <tspan font-size="8.5">(GPIO7/SCL)</tspan></text>
+  <!-- D6 -->
+  <circle cx="490" cy="498" r="3.5" fill="#94a3b8"/>
+  <text x="502" y="502" fill="#64748b" font-size="10.5" font-weight="600">D6 <tspan font-size="8.5">(GPIO21/TX)</tspan></text>
+  <text x="478" y="501" fill="#94a3b8" font-size="9" text-anchor="end">NC ×</text>
+
+  <!-- U1 Right Pins (y = 282, 318, 354, 390, 426, 462, 498) -->
+  <!-- VUSB (5V) -->
+  <circle cx="710" cy="282" r="3.5" fill="#10b981"/>
+  <text x="698" y="286" fill="#0f172a" font-size="10.3" font-weight="600" text-anchor="end"><tspan font-size="8.3" fill="#64748b">(5V)</tspan> VUSB</text>
+  <line x1="714" y1="282" x2="736" y2="282" stroke="#10b981" stroke-width="1.5" stroke-dasharray="3 2"/>
+  <text x="740" y="285" fill="#059669" font-size="8.5" font-weight="700">[5V_OPT]</text>
+  <!-- GND (USED) -->
+  <circle cx="710" cy="318" r="4" fill="#1e293b"/>
+  <text x="698" y="322" fill="#0f172a" font-size="11" font-weight="700" text-anchor="end">GND</text>
+  <!-- 3V3 (USED) -->
+  <circle cx="710" cy="354" r="4" fill="#dc2626"/>
+  <text x="698" y="358" fill="#b91c1c" font-size="11" font-weight="700" text-anchor="end"><tspan font-size="8.5">(OUT)</tspan> 3V3</text>
+  <!-- D10 -->
+  <circle cx="710" cy="390" r="3.5" fill="#10b981"/>
+  <text x="698" y="394" fill="#0f172a" font-size="10.5" font-weight="600" text-anchor="end"><tspan font-size="8.5" fill="#64748b">(GPIO10)</tspan> D10</text>
+  <line x1="714" y1="390" x2="736" y2="390" stroke="#10b981" stroke-width="1.5" stroke-dasharray="3 2"/>
+  <text x="740" y="393" fill="#059669" font-size="8.5" font-weight="700">[LED_OPT]</text>
+  <!-- D9 -->
+  <circle cx="710" cy="426" r="3.5" fill="#94a3b8"/>
+  <text x="698" y="430" fill="#64748b" font-size="10.5" font-weight="600" text-anchor="end"><tspan font-size="8.5">(BOOT)</tspan> D9</text>
+  <text x="722" y="429" fill="#94a3b8" font-size="9">× NC</text>
+  <!-- D8 -->
+  <circle cx="710" cy="462" r="3.5" fill="#94a3b8"/>
+  <text x="698" y="466" fill="#64748b" font-size="10.5" font-weight="600" text-anchor="end"><tspan font-size="8.5">(STRAP)</tspan> D8</text>
+  <text x="722" y="465" fill="#94a3b8" font-size="9">× NC</text>
+  <!-- D7 -->
+  <circle cx="710" cy="498" r="3.5" fill="#94a3b8"/>
+  <text x="698" y="502" fill="#64748b" font-size="10.5" font-weight="600" text-anchor="end"><tspan font-size="8.5">(RX)</tspan> D7</text>
+  <text x="722" y="501" fill="#94a3b8" font-size="9">× NC</text>
+
+  <text x="600" y="518" fill="#64748b" font-size="8.3" text-anchor="middle">No user LED_BUILTIN • 3V3 max ~500mA</text>
+  <!-- Bottom buttons [B] / [R] flanking REAL bottom-center U.FL connector -->
+  <rect x="551" y="525" width="22" height="12" rx="2" fill="#e2e8f0" stroke="#475569" stroke-width="0.9"/>
+  <text x="562" y="534" fill="#1e293b" font-size="7.5" font-weight="700" text-anchor="middle">B</text>
+  <rect x="627" y="525" width="22" height="12" rx="2" fill="#e2e8f0" stroke="#475569" stroke-width="0.9"/>
+  <text x="638" y="534" fill="#1e293b" font-size="7.5" font-weight="700" text-anchor="middle">R</text>
+  <circle cx="600" cy="540" r="4.8" fill="#f59e0b" stroke="#78350f" stroke-width="1"/>
+  <!-- External Antenna (ANT1) attached to bottom-center U.FL -->
+  <polyline points="600,545 600,562 630,562" fill="none" stroke="#334155" stroke-width="1.8"/>
+  <polygon points="642,562 630,555 630,569" fill="none" stroke="#334155" stroke-width="1.6"/>
+  <text x="650" y="565.5" fill="#0f172a" font-size="8.7" font-weight="700">ANT1 <tspan fill="#b45309" font-size="8.2">U.FL 2.4GHz (Bottom-Center, Req.!)</tspan></text>
+
+  <!-- ==================== D. U2: GY-87 10-DOF MODULE ==================== -->
+  <g filter="url(#shadow)">
+    <rect x="910" y="116" width="440" height="332" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+  </g>
+  <rect x="910" y="116" width="440" height="36" rx="10" fill="#1e293b"/>
+  <rect x="910" y="140" width="440" height="12" fill="#1e293b"/>
+  <text x="1130" y="136" fill="#f8fafc" font-size="12.5" font-weight="700" text-anchor="middle">U2 · GY-87 / HW-290 (10-DOF IMU + BARO)</text>
+  <text x="1130" y="148" fill="#94a3b8" font-size="8.8" text-anchor="middle">Header Pin Order Verified from Photo (1–8, 1× Mtg Hole)</text>
+
+  <!-- GY-87 8-pin header (y = 176, 210, 244, 278, 312, 346, 380, 414) -->
+  <!-- 1: VCC_IN -->
+  <circle cx="910" cy="176" r="3.5" fill="#94a3b8"/>
+  <text x="922" y="180" fill="#64748b" font-size="10.5" font-weight="600">1  VCC_IN</text>
+  <text x="898" y="179" fill="#b45309" font-size="9" font-weight="700" text-anchor="end">NC ×</text>
+  <!-- 2: 3.3V (USED) -->
+  <circle cx="910" cy="210" r="4" fill="#dc2626"/>
+  <text x="922" y="214" fill="#b91c1c" font-size="11" font-weight="700">2  3.3V</text>
+  <!-- 3: GND (USED) -->
+  <circle cx="910" cy="244" r="4" fill="#1e293b"/>
+  <text x="922" y="248" fill="#0f172a" font-size="11" font-weight="700">3  GND</text>
+  <!-- 4: SCL (USED) -->
+  <circle cx="910" cy="278" r="4" fill="#ea580c"/>
+  <text x="922" y="282" fill="#c2410c" font-size="11" font-weight="700">4  SCL</text>
+  <!-- 5: SDA (USED) -->
+  <circle cx="910" cy="312" r="4" fill="#2563eb"/>
+  <text x="922" y="316" fill="#1d4ed8" font-size="11" font-weight="700">5  SDA</text>
+  <!-- 6: FSYNC -->
+  <circle cx="910" cy="346" r="3.5" fill="#94a3b8"/>
+  <text x="922" y="350" fill="#64748b" font-size="10.5" font-weight="600">6  FSYNC</text>
+  <text x="898" y="349" fill="#94a3b8" font-size="9" text-anchor="end">NC ×</text>
+  <!-- 7: INTA -->
+  <circle cx="910" cy="380" r="3.5" fill="#94a3b8"/>
+  <text x="922" y="384" fill="#64748b" font-size="10.5" font-weight="600">7  INTA</text>
+  <text x="898" y="383" fill="#94a3b8" font-size="9" text-anchor="end">NC ×</text>
+  <!-- 8: DRDY -->
+  <circle cx="910" cy="414" r="3.5" fill="#94a3b8"/>
+  <text x="922" y="418" fill="#64748b" font-size="10.5" font-weight="600">8  DRDY</text>
+  <text x="898" y="417" fill="#94a3b8" font-size="9" text-anchor="end">NC ×</text>
+
+  <!-- Internal GY-87 Architecture Block Diagram -->
+  <rect x="1032" y="170" width="298" height="254" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="1181" y="190" fill="#334155" font-size="10" font-weight="700" text-anchor="middle">INTERNAL I²C BUS (3.3V PULL-UPS)</text>
+
+  <!-- MPU6050 -->
+  <rect x="1052" y="206" width="258" height="58" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.3"/>
+  <text x="1181" y="227" fill="#1e3a8a" font-size="11.5" font-weight="700" text-anchor="middle">MPU6050  (Addr: 0x68)</text>
+  <text x="1181" y="243" fill="#1d4ed8" font-size="9.5" text-anchor="middle">3-Axis Accel (±8g) + 3-Axis Gyro (±1000°/s)</text>
+  <text x="1181" y="256" fill="#3b82f6" font-size="8.8" text-anchor="middle">I²C Bypass Enabled: Reg 0x6A=0x00, 0x37=0x02</text>
+
+  <!-- Bypass Arrow -->
+  <line x1="1181" y1="264" x2="1181" y2="288" stroke="#64748b" stroke-width="1.6"/>
+  <polygon points="1181,292 1176,283 1186,283" fill="#64748b"/>
+  <text x="1192" y="281" fill="#475569" font-size="8.5" font-weight="600">AUX I²C</text>
+
+  <!-- Magnetometer -->
+  <rect x="1052" y="293" width="258" height="54" rx="6" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.3"/>
+  <text x="1181" y="313" fill="#4c1d95" font-size="11" font-weight="700" text-anchor="middle">HMC5883L (0x1E) / QMC5883L (0x0D)</text>
+  <text x="1181" y="329" fill="#6d28d9" font-size="9.5" text-anchor="middle">3-Axis Magnetometer (Auto-Detected)</text>
+  <text x="1181" y="341" fill="#7c3aed" font-size="8.5" text-anchor="middle">10s Figure-8 Calib → 9-DOF Madgwick</text>
+
+  <!-- BMP180 -->
+  <rect x="1052" y="359" width="258" height="50" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.3"/>
+  <text x="1181" y="379" fill="#14532d" font-size="11" font-weight="700" text-anchor="middle">BMP180  (Addr: 0x77)</text>
+  <text x="1181" y="396" fill="#15803d" font-size="9.5" text-anchor="middle">Barometric Pressure &amp; Temp (4Hz Non-blocking)</text>
+
+  <!-- Orientation hint pill inside U2 bottom -->
+  <text x="1130" y="438" fill="#475569" font-size="8.9" font-weight="600" text-anchor="middle">HW-290 Axes: +Y along header, +X perp. • Green PWR LED • toggle swap_pr if lengthwise</text>
+
+  <!-- ==================== CORE WIRING U1 <-> U2 ==================== -->
+  <!-- GND (U1 right y=318 -> U2 pin 3 y=244) -->
+  <polyline points="710,318 802,318 802,244 910,244" fill="none" stroke="#1e293b" stroke-width="2.4"/>
+
+  <!-- 3V3 (U1 right y=354 -> U2 pin 2 y=210, with clean bridge hop over GND at x=826, y=244) -->
+  <path d="M 710 354 L 826 354 L 826 250 A 6 6 0 0 1 826 238 L 826 210 L 910 210" fill="none" stroke="#dc2626" stroke-width="2.4"/>
+  <text x="866" y="203" fill="#dc2626" font-size="9.5" font-weight="700" text-anchor="middle">+3.3V</text>
+  <text x="866" y="238" fill="#1e293b" font-size="9.5" font-weight="700" text-anchor="middle">GND</text>
+
+  <!-- I2C SDA (U1 left D4 y=426 -> bottom channel y=588 -> U2 pin 5 y=312) -->
+  <polyline points="490,426 426,426 426,588 864,588 864,312 910,312" fill="none" stroke="#2563eb" stroke-width="2.4"/>
+  <text x="645" y="582" fill="#1d4ed8" font-size="9.8" font-weight="700" text-anchor="middle">I²C SDA (D4 / GPIO6)</text>
+
+  <!-- I2C SCL (U1 left D5 y=462 -> bottom channel y=608 -> U2 pin 4 y=278) -->
+  <polyline points="490,462 404,462 404,608 844,608 844,278 910,278" fill="none" stroke="#ea580c" stroke-width="2.4"/>
+  <text x="645" y="622" fill="#c2410c" font-size="9.8" font-weight="700" text-anchor="middle">I²C SCL (D5 / GPIO7)</text>
+
+  <!-- ==================== E. OPTIONAL EXPANSION CIRCUITS ==================== -->
+  <rect x="520" y="630" width="830" height="162" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="538" y="652" fill="#166534" font-size="11.5" font-weight="700" letter-spacing="0.4">E. OPTIONAL EXPANSION CIRCUITS (NOT REQUIRED FOR CORE V2 — CONNECTED VIA NET LABELS)</text>
+
+  <!-- Sub-card 1: WS2812B LED Strip -->
+  <rect x="536" y="664" width="256" height="114" rx="7" fill="#ffffff" stroke="#86efac" stroke-width="1.2"/>
+  <text x="664" y="681" fill="#15803d" font-size="10.5" font-weight="700" text-anchor="middle">LED1 · WS2812B RGB Strip</text>
+  <!-- Signal -->
+  <text x="546" y="710" fill="#059669" font-size="8.6" font-weight="700">[LED_OPT: D10]</text>
+  <line x1="616" y1="707" x2="634" y2="707" stroke="#16a34a" stroke-width="1.8"/>
+  <rect x="634" y="700" width="44" height="14" rx="2" fill="#ffffff" stroke="#1e293b" stroke-width="1.4"/>
+  <text x="656" y="710" fill="#0f172a" font-size="8.5" font-weight="700" text-anchor="middle">R1 330Ω</text>
+  <line x1="678" y1="707" x2="702" y2="707" stroke="#16a34a" stroke-width="1.8"/>
+  <rect x="702" y="690" width="76" height="66" rx="5" fill="#dcfce7" stroke="#16a34a" stroke-width="1.3"/>
+  <text x="740" y="710" fill="#14532d" font-size="9" font-weight="700" text-anchor="middle">DIN</text>
+  <text x="740" y="731" fill="#b91c1c" font-size="9" font-weight="700" text-anchor="middle">5V</text>
+  <text x="740" y="751" fill="#1e293b" font-size="9" font-weight="700" text-anchor="middle">GND</text>
+  <!-- 5V + GND + Cap -->
+  <text x="546" y="731" fill="#dc2626" font-size="8.6" font-weight="700">[5V_OPT: 5V]</text>
+  <line x1="616" y1="728" x2="702" y2="728" stroke="#dc2626" stroke-width="1.6"/>
+  <text x="546" y="752" fill="#1e293b" font-size="8.6" font-weight="700">[GND]</text>
+  <line x1="584" y1="749" x2="702" y2="749" stroke="#1e293b" stroke-width="1.4"/>
+  <circle cx="654" cy="728" r="2" fill="#dc2626"/>
+  <circle cx="654" cy="749" r="2" fill="#1e293b"/>
+  <line x1="654" y1="728" x2="654" y2="736" stroke="#1e293b" stroke-width="1.4"/>
+  <line x1="644" y1="736" x2="664" y2="736" stroke="#1e293b" stroke-width="1.8"/>
+  <line x1="644" y1="741" x2="664" y2="741" stroke="#1e293b" stroke-width="1.8"/>
+  <line x1="654" y1="741" x2="654" y2="749" stroke="#1e293b" stroke-width="1.4"/>
+  <text x="640" y="741" fill="#334155" font-size="7.5" text-anchor="end">C1 100µF</text>
+  <text x="664" y="770" fill="#64748b" font-size="8.2" text-anchor="middle">Keep ≤ 8 LEDs @ low brightness (power limit)</text>
+
+  <!-- Sub-card 2: Vibration Motor -->
+  <rect x="806" y="664" width="256" height="114" rx="7" fill="#ffffff" stroke="#86efac" stroke-width="1.2"/>
+  <text x="934" y="681" fill="#15803d" font-size="10.5" font-weight="700" text-anchor="middle">M1 · Micro Vibration Motor</text>
+  <text x="816" y="732" fill="#059669" font-size="9" font-weight="700">[M1_OPT: D1]</text>
+  <line x1="879" y1="729" x2="893" y2="729" stroke="#16a34a" stroke-width="1.8"/>
+  <rect x="893" y="722" width="38" height="14" rx="2" fill="#ffffff" stroke="#1e293b" stroke-width="1.3"/>
+  <text x="912" y="732" fill="#0f172a" font-size="8" font-weight="700" text-anchor="middle">R2 1kΩ</text>
+  <line x1="931" y1="729" x2="949" y2="729" stroke="#16a34a" stroke-width="1.6"/>
+  <!-- NPN Q1 (low-side switch) -->
+  <circle cx="959" cy="729" r="14" fill="#f8fafc" stroke="#1e293b" stroke-width="1.3"/>
+  <line x1="952" y1="720" x2="952" y2="738" stroke="#1e293b" stroke-width="2.2"/>
+  <line x1="952" y1="724" x2="966" y2="714" stroke="#1e293b" stroke-width="1.6"/>
+  <line x1="952" y1="734" x2="966" y2="744" stroke="#1e293b" stroke-width="1.6"/>
+  <polygon points="965,743 960,742 963,738" fill="#1e293b"/>
+  <text x="930" y="756" fill="#0f172a" font-size="7.6" font-weight="700" text-anchor="middle">Q1 S8050</text>
+  <!-- Emitter GND -->
+  <line x1="966" y1="744" x2="966" y2="753" stroke="#1e293b" stroke-width="1.4"/>
+  <line x1="959" y1="753" x2="973" y2="753" stroke="#1e293b" stroke-width="1.6"/>
+  <line x1="962" y1="756" x2="970" y2="756" stroke="#1e293b" stroke-width="1.2"/>
+  <!-- +3.3V top rail ONLY across motor top & D1 cathode -->
+  <line x1="1002" y1="695" x2="1048" y2="695" stroke="#dc2626" stroke-width="1.6"/>
+  <text x="1050" y="691" fill="#dc2626" font-size="7.4" font-weight="700" text-anchor="end">+3.3V</text>
+  <!-- Motor M -->
+  <line x1="1002" y1="695" x2="1002" y2="704" stroke="#dc2626" stroke-width="1.5"/>
+  <circle cx="1002" cy="695" r="2" fill="#dc2626"/>
+  <circle cx="1002" cy="715" r="11" fill="#fef3c7" stroke="#b45309" stroke-width="1.4"/>
+  <text x="1002" y="719" fill="#92400e" font-size="9.5" font-weight="700" text-anchor="middle">M</text>
+  <line x1="1002" y1="726" x2="1002" y2="737" stroke="#1e293b" stroke-width="1.5"/>
+  <circle cx="1002" cy="737" r="2" fill="#1e293b"/>
+  <!-- Flyback diode D1 in reverse-parallel (cathode up to +3.3V, anode down to Q1 collector node) -->
+  <line x1="1034" y1="695" x2="1034" y2="737" stroke="#1e293b" stroke-width="1.3"/>
+  <circle cx="1034" cy="695" r="2" fill="#dc2626"/>
+  <polygon points="1028,721 1040,721 1034,711" fill="#64748b" stroke="#1e293b" stroke-width="0.9"/>
+  <line x1="1028" y1="711" x2="1040" y2="711" stroke="#1e293b" stroke-width="1.6"/>
+  <text x="1032" y="749" fill="#475569" font-size="7" font-weight="600" text-anchor="middle">D1 1N4148</text>
+  <!-- Switched low-side node: D1 anode + Motor bottom -> Q1 collector (966,714) -->
+  <polyline points="1034,737 982,737 982,714 966,714" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+  <text x="934" y="770" fill="#64748b" font-size="8.2" text-anchor="middle">Low-side NPN + flyback diode protects transistor</text>
+
+  <!-- Sub-card 3: IR Transmitter -->
+  <rect x="1076" y="664" width="258" height="114" rx="7" fill="#ffffff" stroke="#86efac" stroke-width="1.2"/>
+  <text x="1205" y="681" fill="#15803d" font-size="10.5" font-weight="700" text-anchor="middle">IR1 · 940nm IR Blaster LED</text>
+  <text x="1086" y="732" fill="#059669" font-size="9" font-weight="700">[IR_OPT: D3]</text>
+  <line x1="1148" y1="729" x2="1162" y2="729" stroke="#16a34a" stroke-width="1.8"/>
+  <rect x="1162" y="722" width="38" height="14" rx="2" fill="#ffffff" stroke="#1e293b" stroke-width="1.3"/>
+  <text x="1181" y="732" fill="#0f172a" font-size="8" font-weight="700" text-anchor="middle">R3 1kΩ</text>
+  <line x1="1200" y1="729" x2="1218" y2="729" stroke="#16a34a" stroke-width="1.6"/>
+  <!-- NPN Q2 -->
+  <circle cx="1228" cy="729" r="14" fill="#f8fafc" stroke="#1e293b" stroke-width="1.3"/>
+  <line x1="1221" y1="720" x2="1221" y2="738" stroke="#1e293b" stroke-width="2.2"/>
+  <line x1="1221" y1="724" x2="1235" y2="714" stroke="#1e293b" stroke-width="1.6"/>
+  <line x1="1221" y1="734" x2="1235" y2="744" stroke="#1e293b" stroke-width="1.6"/>
+  <polygon points="1234,743 1229,742 1232,738" fill="#1e293b"/>
+  <text x="1200" y="756" fill="#0f172a" font-size="7.6" font-weight="700" text-anchor="middle">Q2 S8050</text>
+  <!-- Emitter GND -->
+  <line x1="1235" y1="744" x2="1235" y2="753" stroke="#1e293b" stroke-width="1.4"/>
+  <line x1="1228" y1="753" x2="1242" y2="753" stroke="#1e293b" stroke-width="1.6"/>
+  <line x1="1231" y1="756" x2="1239" y2="756" stroke="#1e293b" stroke-width="1.2"/>
+  <!-- R4 + forward-biased IR LED (+3.3V right -> anode -> cathode -> R4 -> Q2 collector) -->
+  <line x1="1235" y1="714" x2="1235" y2="698" stroke="#1e293b" stroke-width="1.4"/>
+  <rect x="1244" y="691" width="42" height="14" rx="2" fill="#ffffff" stroke="#1e293b" stroke-width="1.3"/>
+  <text x="1265" y="701" fill="#0f172a" font-size="7.8" font-weight="700" text-anchor="middle">R4 68Ω</text>
+  <line x1="1235" y1="698" x2="1244" y2="698" stroke="#1e293b" stroke-width="1.4"/>
+  <line x1="1286" y1="698" x2="1296" y2="698" stroke="#1e293b" stroke-width="1.4"/>
+  <polygon points="1310,690 1310,706 1296,698" fill="#a855f7" stroke="#581c87" stroke-width="1"/>
+  <line x1="1296" y1="690" x2="1296" y2="706" stroke="#581c87" stroke-width="1.8"/>
+  <line x1="1310" y1="698" x2="1324" y2="698" stroke="#dc2626" stroke-width="1.6"/>
+  <text x="1326" y="716" fill="#dc2626" font-size="7.5" font-weight="700" text-anchor="end">+3.3V</text>
+  <text x="1205" y="770" fill="#64748b" font-size="8.2" text-anchor="middle">Controls AC / TV / Projector (38kHz PWM)</text>
+
+  <!-- ==================== F. LEGEND & POWER SUMMARY (BOTTOM-LEFT) ==================== -->
+  <rect x="46" y="630" width="450" height="214" rx="9" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+  <rect x="46" y="630" width="450" height="26" rx="9" fill="#f1f5f9"/>
+  <rect x="46" y="646" width="450" height="10" fill="#f1f5f9"/>
+  <text x="60" y="647" fill="#0f172a" font-size="11" font-weight="700">WIRE LEGEND &amp; POWER BUDGET (PER STICK)</text>
+
+  <!-- Color swatches -->
+  <line x1="62" y1="676" x2="94" y2="676" stroke="#dc2626" stroke-width="3"/>
+  <text x="102" y="680" fill="#1e293b" font-size="10">+3.3V / BAT+ Power</text>
+  <line x1="258" y1="676" x2="290" y2="676" stroke="#1e293b" stroke-width="3"/>
+  <text x="298" y="680" fill="#1e293b" font-size="10">GND / BAT− Return</text>
+
+  <line x1="62" y1="698" x2="94" y2="698" stroke="#2563eb" stroke-width="3"/>
+  <text x="102" y="702" fill="#1e293b" font-size="10">I²C SDA (D4 / GPIO6)</text>
+  <line x1="258" y1="698" x2="290" y2="698" stroke="#ea580c" stroke-width="3"/>
+  <text x="298" y="702" fill="#1e293b" font-size="10">I²C SCL (D5 / GPIO7)</text>
+
+  <line x1="62" y1="720" x2="94" y2="720" stroke="#7c3aed" stroke-width="3"/>
+  <text x="102" y="724" fill="#1e293b" font-size="10">Button SW1 (D2 / GPIO4)</text>
+  <line x1="258" y1="720" x2="290" y2="720" stroke="#10b981" stroke-width="2" stroke-dasharray="4 2"/>
+  <text x="298" y="724" fill="#1e293b" font-size="10">Optional Expansion Net</text>
+
+  <line x1="60" y1="738" x2="480" y2="738" stroke="#e2e8f0" stroke-width="1"/>
+
+  <text x="62" y="758" fill="#0f172a" font-size="10" font-weight="700">Operating Mode</text>
+  <text x="242" y="758" fill="#0f172a" font-size="10" font-weight="700">Avg. Current</text>
+  <text x="356" y="758" fill="#0f172a" font-size="10" font-weight="700">800mAh Runtime</text>
+
+  <text x="62" y="778" fill="#334155" font-size="10">Wi-Fi UDP Main (100Hz)</text>
+  <text x="242" y="778" fill="#0369a1" font-size="10" font-weight="700">~105 mA</text>
+  <text x="356" y="778" fill="#334155" font-size="10">~6.5–7.6 hrs</text>
+
+  <text x="62" y="796" fill="#334155" font-size="10">BLE MIDI Optional Mode</text>
+  <text x="242" y="796" fill="#6d28d9" font-size="10" font-weight="700">~35 mA</text>
+  <text x="356" y="796" fill="#334155" font-size="10">~19–22 hrs</text>
+
+  <text x="62" y="814" fill="#334155" font-size="10">Deep Sleep (Idle)</text>
+  <text x="242" y="814" fill="#15803d" font-size="10" font-weight="700">~50 µA</text>
+  <text x="356" y="814" fill="#334155" font-size="10">Months (disconnect plug)</text>
+
+  <text x="62" y="833" fill="#64748b" font-size="9">Core BOM (1 Stick): ~$8–11 / ¥55–75  •  Dual Sticks (2×): ~$16–22 / ¥105–150</text>
+
+  <!-- ==================== G. ENGINEERING TITLE BLOCK (BOTTOM-RIGHT) ==================== -->
+  <rect x="970" y="804" width="380" height="40" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.3"/>
+  <line x1="1150" y1="804" x2="1150" y2="844" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="1262" y1="804" x2="1262" y2="844" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="980" y="819" fill="#64748b" font-size="8.2" font-weight="700">PROJECT</text>
+  <text x="980" y="834" fill="#0f172a" font-size="10.5" font-weight="700">AirDrum &amp; Smart Wand</text>
+  <text x="1160" y="819" fill="#64748b" font-size="8.2" font-weight="700">UNIT / QTY</text>
+  <text x="1160" y="834" fill="#0f172a" font-size="10" font-weight="700">1 of 2 Sticks</text>
+  <text x="1272" y="819" fill="#64748b" font-size="8.2" font-weight="700">SHEET / REV</text>
+  <text x="1272" y="834" fill="#0f172a" font-size="10" font-weight="700">1/1  •  V2.0</text>
+
+  <!-- Small label for optional block bottom-left -->
+  <text x="524" y="819" fill="#64748b" font-size="9.2"><tspan font-weight="700" fill="#475569">Mechanical Layout (Glow Stick):</tspan> BT1 (handle) → U1 (lower-mid) → SW1 (thumb)</text>
+  <text x="524" y="835" fill="#64748b" font-size="9.2">→ U2 HW-290 (upper-mid, +Y tip + swap_pr) • ANT1 flat along outer wall.</text>
+</svg>
